@@ -2,8 +2,6 @@
 
 A deadline and project tracker where a moonlit graveyard is the interface. Built for the Kiroween 2026 hackathon (Costume Contest category).
 
-![Local Deadline Graveyard with labelled demo records, static reduced-motion scene and the matching text list](docs/design-reviews/2026-11-17/desktop-reduced.png)
-
 ## What it is
 
 Every element in the scene encodes real state:
@@ -29,6 +27,14 @@ Students and builders who track many overlapping deadlines (hackathons, coursewo
 **[Open Deadline Graveyard](https://himanshu748.github.io/deadline-graveyard/)** · [Watch the 0:50 walkthrough](https://youtu.be/vlgeK36kLIw) · [Judge instructions](docs/DEVPOST.md) · [Submitted Kiroween entry](https://devpost.com/software/deadline-graveyard-jraxov)
 
 The Pages build supports the tour, deadline lifecycle, Séance, calendar export and offline reload. Use paste or manual entry for event details on this static host. Automatic link metadata lookup uses the separate `/api/fetch-meta` function.
+
+### Live screenshot gallery
+
+Both captures use the labeled demo deadlines from the [public Pages build](https://himanshu748.github.io/deadline-graveyard/) in fresh browser sessions without an account. The [deployment run](https://github.com/himanshu748/deadline-graveyard/actions/runs/46170366312) identifies the source commit.
+
+![Desktop Deadline Graveyard with the title, scene controls, and labeled demo deadlines in the moonlit graveyard](docs/live-gallery/desktop.jpg)
+
+[Open the phone screenshot](docs/live-gallery/mobile.jpg) to see the list-only view after reviving the demo ghost and marking it submitted. The game jam deadline appears under **Submitted: lit lanterns**.
 
 ## How to run
 
