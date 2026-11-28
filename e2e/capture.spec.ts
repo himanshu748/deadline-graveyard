@@ -100,3 +100,41 @@ test('checks deadline links before saving and restores the resulting backup', as
   await expect(page.getByRole('heading', { name: 'Fictional workshop deadline' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Added after backup' })).toHaveCount(0);
 });
+
+test('recovers all deadlines from a legacy backup after confirming which links will be skipped', async ({ page }) => {
+  const base = { dueAt: Date.UTC(2030, 0, 15, 17), zone: 'UTC', dateOnly: false, createdAt: 0, lastActivityAt: 0, resolution: null, demo: false };
+  const good = { ...base, id: 'c', title: 'Saved with a working link', url: 'https://workshop.example/' };
+  const incomplete = { ...base, id: 'a', title: 'Saved with an incomplete link' };
+  const long = { ...base, id: 'b', title: 'Saved with an overlong link', notes: 'A note to keep' };
+  const settings = [{ key: 'example-setting', value: { enabled: true } }];
+  const legacy = {
+    format: 'deadline-graveyard-backup',
+    version: 1,
+    exportedAt: 0,
+    items: [
+      { ...incomplete, url: 'https://' },
+      { ...long, url: good.url + 'x'.repeat(2048) },
+      good,
+    ],
+    settings,
+  };
+
+  await page.getByRole('button', { name: 'Export and settings' }).click();
+  const tools = page.getByRole('dialog', { name: 'Export and settings' });
+  const input = tools.getByLabel('Restore backup');
+  await input.setInputFiles({
+    name: 'legacy-graveyard-backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(legacy)),
+  });
+  await expect(tools.getByText(/skipping 2 invalid optional links/)).toBeVisible();
+  await tools.getByRole('button', { name: 'Restore without invalid links' }).click();
+  await expect(tools.getByText('Restored 3 deadlines from the backup. Skipped 2 invalid optional links.')).toBeVisible();
+
+  const downloading = page.waitForEvent('download');
+  await tools.getByRole('button', { name: 'Download backup' }).click();
+  const file = await downloading;
+  const restored = JSON.parse(await readFile(await file.path(), 'utf8'));
+  expect(restored.items).toEqual([incomplete, long, good]);
+  expect(restored.settings).toEqual(expect.arrayContaining(settings));
+});

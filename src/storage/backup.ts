@@ -206,6 +206,36 @@ export function validateBackup(data: unknown): Result<Backup, BackupError> {
   }
 }
 
+/**
+ * Earlier forms saved any trimmed text starting with http:// or https://.
+ * Prepare an explicit recovery option only if removing those invalid optional links
+ * makes the whole file pass the regular schema check.
+ */
+export function prepareLegacyBackupRepair(text: string): { text: string; omittedLinks: number } | null {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text) as unknown;
+  } catch {
+    return null;
+  }
+  if (!isPlainObject(raw) || raw.format !== BACKUP_FORMAT || raw.version !== BACKUP_VERSION) return null;
+  if (!Array.isArray(raw.items) || raw.items.length > LIMITS.items) return null;
+
+  let omittedLinks = 0;
+  const items = raw.items.map((value: unknown) => {
+    if (!isPlainObject(value) || typeof value.url !== 'string') return value;
+    const url = value.url;
+    if (url !== url.trim() || !/^https?:\/\//i.test(url) || !deadlineLinkError(url)) return value;
+    const item = { ...value };
+    delete item.url;
+    omittedLinks++;
+    return item;
+  });
+  if (!omittedLinks) return null;
+  const checked = validateBackup({ ...raw, items });
+  return checked.ok ? { text: serializeBackup(checked.value), omittedLinks } : null;
+}
+
 /** The text written to a backup file. */
 export function serializeBackup(backup: Backup): string {
   return `${JSON.stringify(backup, null, 2)}\n`;

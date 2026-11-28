@@ -2,7 +2,7 @@
 // AI helper (capture-and-export R2, R3, R4, R5), plus Clear demo and Replay the intro
 // (first-visit R1.6, R2.5, R2.6). Every action is a button the user presses.
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { BackupError } from '../storage/backup.ts';
+import { prepareLegacyBackupRepair, type BackupError } from '../storage/backup.ts';
 import type { ProviderId } from '../llm/provider.ts';
 import { DEFAULT_MODELS, DEFAULT_OLLAMA_URL, type ProviderSettings } from '../llm/providers.ts';
 import type { PermissionState } from '../notifications/notify.ts';
@@ -44,7 +44,8 @@ export function ToolsDialog(props: ToolsDialogProps) {
   const { unresolvedCount, onExportIcs, onDownloadBackup, onRestore, remindersOn, permission, onToggleReminders, llm, onSaveLlm, onClose } = props;
   const { demoCount, itemCount, onClearDemo, onReplayIntro } = props;
   const [backupMessage, setBackupMessage] = useState('');
-  const [pending, setPending] = useState<{ name: string; text: string } | null>(null);
+  const [pending, setPending] = useState<{ name: string; text: string; omittedLinks: number } | null>(null);
+  const backupRead = useRef(0);
   const [draft, setDraft] = useState<ProviderSettings>(llm);
   const [llmMessage, setLlmMessage] = useState('');
   const [demoMessage, setDemoMessage] = useState('');
@@ -75,21 +76,33 @@ export function ToolsDialog(props: ToolsDialogProps) {
     const file = input.files?.[0];
     input.value = '';
     if (!file) return;
+    const read = ++backupRead.current;
+    setPending(null);
+    setBackupMessage('');
     if (file.size > MAX_BACKUP_BYTES) {
       setBackupMessage('That file is too large to be a Deadline Graveyard backup.');
       return;
     }
-    setPending({ name: file.name, text: await file.text() });
-    setBackupMessage('');
+    try {
+      const text = await file.text();
+      if (read !== backupRead.current) return;
+      const repair = prepareLegacyBackupRepair(text);
+      setPending({ name: file.name, text: repair?.text ?? text, omittedLinks: repair?.omittedLinks ?? 0 });
+    } catch {
+      if (read === backupRead.current) setBackupMessage('Could not read the backup file.');
+    }
   };
 
   const confirmRestore = async () => {
     if (!pending) return;
+    const read = backupRead.current;
     const result = await onRestore(pending.text);
+    if (read !== backupRead.current) return;
     setPending(null);
+    const omitted = pending.omittedLinks;
     setBackupMessage(
       result.ok
-        ? `Restored ${result.value} deadline${result.value === 1 ? '' : 's'} from the backup.`
+        ? `Restored ${result.value} deadline${result.value === 1 ? '' : 's'} from the backup.` + (omitted ? ` Skipped ${omitted} invalid optional link${omitted === 1 ? '' : 's'}.` : '')
         : `Nothing was changed. That file is not a valid backup: ${result.error.path} ${result.error.reason}.`,
     );
   };
@@ -150,10 +163,13 @@ export function ToolsDialog(props: ToolsDialogProps) {
         </div>
         {pending ? (
           <div class="confirm" role="group" aria-labelledby="restore-q">
-            <p id="restore-q">Replace everything in this browser with {pending.name}? This cannot be undone, so download a backup first if unsure.</p>
+            <p id="restore-q">
+              Replace everything in this browser with {pending.name}? This cannot be undone, so download a backup first if unsure.
+              {pending.omittedLinks > 0 ? ` This backup can be restored by skipping ${pending.omittedLinks} invalid optional link${pending.omittedLinks === 1 ? '' : 's'}.` : ''}
+            </p>
             <div class="panel-actions">
               <button type="button" class="btn btn-danger" onClick={() => void confirmRestore()}>
-                Replace my graveyard
+                {pending.omittedLinks > 0 ? 'Restore without invalid links' : 'Replace my graveyard'}
               </button>
               <button type="button" class="btn" onClick={() => setPending(null)}>
                 Keep what I have
