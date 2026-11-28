@@ -90,17 +90,24 @@ function boolean(value: unknown, path: string): boolean {
   return value;
 }
 
-function webUrl(value: unknown, path: string): string {
-  const text = string(value, path, LIMITS.url);
+/** A link saved by the deadline form must also pass backup validation. */
+export function deadlineLinkError(text: string): string | undefined {
+  if (text.length > LIMITS.url) return `must be at most ${LIMITS.url} characters`;
   let parsed: URL;
   try {
     parsed = new URL(text);
   } catch {
-    throw new Invalid(path, 'must be an absolute URL');
+    return 'must be an absolute URL';
   }
   // Blocks javascript:, data: and similar schemes before the URL can reach a link.
-  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') throw new Invalid(path, 'must be an http or https URL');
-  return text;
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return 'must be an http or https URL';
+}
+
+function webUrl(value: unknown, path: string): string {
+  if (typeof value !== 'string') throw new Invalid(path, 'must be a string');
+  const error = deadlineLinkError(value);
+  if (error) throw new Invalid(path, error);
+  return value;
 }
 
 function resolution(value: unknown, path: string): Resolution | null {
@@ -197,6 +204,36 @@ export function validateBackup(data: unknown): Result<Backup, BackupError> {
     if (error instanceof Invalid) return { ok: false, error: { code: 'invalid-backup', path: error.path, reason: error.reason } };
     throw error;
   }
+}
+
+/**
+ * Earlier forms saved any trimmed text starting with http:// or https://.
+ * Prepare an explicit recovery option only if removing those invalid optional links
+ * makes the whole file pass the regular schema check.
+ */
+export function prepareLegacyBackupRepair(text: string): { text: string; omittedLinks: number } | null {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text) as unknown;
+  } catch {
+    return null;
+  }
+  if (!isPlainObject(raw) || raw.format !== BACKUP_FORMAT || raw.version !== BACKUP_VERSION) return null;
+  if (!Array.isArray(raw.items) || raw.items.length > LIMITS.items) return null;
+
+  let omittedLinks = 0;
+  const items = raw.items.map((value: unknown) => {
+    if (!isPlainObject(value) || typeof value.url !== 'string') return value;
+    const url = value.url;
+    if (url !== url.trim() || !/^https?:\/\//i.test(url) || !deadlineLinkError(url)) return value;
+    const item = { ...value };
+    delete item.url;
+    omittedLinks++;
+    return item;
+  });
+  if (!omittedLinks) return null;
+  const checked = validateBackup({ ...raw, items });
+  return checked.ok ? { text: serializeBackup(checked.value), omittedLinks } : null;
 }
 
 /** The text written to a backup file. */

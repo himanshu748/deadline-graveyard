@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DUE, makeItem } from '../domain/test-items.ts';
-import { validateBackup, type Backup } from './backup.ts';
+import { prepareLegacyBackupRepair, validateBackup, type Backup } from './backup.ts';
 
 function backup(overrides: Partial<Record<keyof Backup, unknown>> = {}): Record<string, unknown> {
   return {
@@ -83,5 +83,33 @@ describe('validateBackup', () => {
     expect(Object.getPrototypeOf(value)).toBe(Object.prototype);
     expect(Object.keys(value)).toEqual(['__proto__']);
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+  });
+});
+
+describe('prepareLegacyBackupRepair', () => {
+  it('only drops optional links that the old form could save and otherwise preserves the backup', () => {
+    const url = 'https://workshop.example/';
+    const good = makeItem({ id: 'a', url });
+    const incomplete = makeItem({ id: 'b' });
+    const long = makeItem({ id: 'c' });
+    const data = backup({
+      items: [good, { ...incomplete, url: 'https://' }, { ...long, url: url + 'x'.repeat(2048) }],
+    });
+    expect(validateBackup(data).ok).toBe(false);
+
+    const repair = prepareLegacyBackupRepair(JSON.stringify(data));
+    expect(repair?.omittedLinks).toBe(2);
+    expect(JSON.parse(repair?.text ?? 'null')).toEqual({ ...data, items: [good, incomplete, long] });
+  });
+
+  it('offers no repair for damaged required fields or unsupported schemes', () => {
+    const incomplete = makeItem({ id: 'a', url: 'https://' });
+    for (const invalid of [
+      { ...makeItem({ id: 'b' }), dueAt: 'yesterday' },
+      { ...makeItem({ id: 'b' }), url: 'file:///example' },
+      { ...makeItem({ id: 'b' }), url: 123 },
+    ]) {
+      expect(prepareLegacyBackupRepair(JSON.stringify(backup({ items: [incomplete, invalid] })))).toBeNull();
+    }
   });
 });

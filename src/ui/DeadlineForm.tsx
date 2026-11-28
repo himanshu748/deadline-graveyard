@@ -4,6 +4,7 @@ import { useState } from 'preact/hooks';
 import { toInstant, toLocal, type ConversionError } from '../domain/time.ts';
 import type { Item } from '../domain/types.ts';
 import type { CaptureResult } from '../capture/client.ts';
+import { deadlineLinkError } from '../storage/backup.ts';
 import type { LlmProvider } from '../llm/provider.ts';
 import { CapturePanel, type CaptureApply } from './CapturePanel.tsx';
 import { Modal } from './Modal.tsx';
@@ -80,7 +81,11 @@ export function DeadlineForm({ item, userZone, onSave, onCancel, capture }: Dead
     const name = title.trim();
     if (name.length === 0) return setError('Give the deadline a name.');
     const trimmedUrl = url.trim();
-    if (trimmedUrl && !/^https?:\/\//i.test(trimmedUrl)) return setError('Links must start with http:// or https://.');
+    if (trimmedUrl) {
+      if (!/^https?:\/\//i.test(trimmedUrl)) return setError('Links must start with http:// or https://.');
+      const linkError = deadlineLinkError(trimmedUrl);
+      if (linkError) return setError(`Link ${linkError}.`);
+    }
     if (!dateOnly && time === '') return setError(CONVERSION_ERRORS['invalid-time']);
     const converted = toInstant(dateOnly ? { date, zone } : { date, time, zone });
     if (!converted.ok) return setError(CONVERSION_ERRORS[converted.error]);
