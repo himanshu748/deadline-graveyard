@@ -26,7 +26,7 @@ Students and builders who track many overlapping deadlines (hackathons, coursewo
 
 ## Working app URL
 
-**[Open Deadline Graveyard](https://himanshu748.github.io/deadline-graveyard/)** · [Watch the 0:50 walkthrough](https://youtu.be/vlgeK36kLIw) · [Judge instructions](docs/DEVPOST.md)
+**[Open Deadline Graveyard](https://himanshu748.github.io/deadline-graveyard/)** · [Watch the 0:50 walkthrough](https://youtu.be/vlgeK36kLIw) · [Judge instructions](docs/DEVPOST.md) · [Submitted Kiroween entry](https://devpost.com/software/deadline-graveyard-jraxov)
 
 The Pages build supports the tour, deadline lifecycle, Séance, calendar export and offline reload. Use paste or manual entry for event details on this static host. Automatic link metadata lookup uses the separate `/api/fetch-meta` function.
 
@@ -60,7 +60,7 @@ All of these are in the add form or behind the **Export and settings** button. N
 
 Paste an event URL in the add form and press **Fill in from the link**. The app asks `/api/fetch-meta`, which reads the page title and any dates the page exposes (Open Graph, schema.org JSON-LD `Event`, event meta tags, `<time>` elements) and returns only those fields. You check and edit everything before you save.
 
-- Where it works: `npm run dev` (a Vite dev middleware serves `/api/fetch-meta`) and the hosted app (Vercel function `api/fetch-meta.ts`). `npm run preview` has no API, so the button explains that and the other paths take over.
+- **Public GitHub Pages demo:** adding a deadline with pasted event text or manual entry works in the browser. Automatic URL metadata needs the separate `/api/fetch-meta` endpoint. Run `npm run dev` to exercise that endpoint locally. The Vercel function is in the repository and has a local build check.
 - Safety limits, for the first URL and every redirect: http or https on ports 80, 443, 8080 or 8443, no user name or password in the URL, the host must resolve only to public addresses (private, loopback, link-local, cloud metadata `169.254.169.254`, CGNAT, multicast and IPv6 unique-local are refused), the connection is pinned to the checked addresses, 5 seconds in total, at most 3 redirects, at most 1 MB read, HTML only.
 - If the page cannot be read or has no date, the link is kept and you can **paste page text** (the app finds dates in it with rules, offline) or type the date yourself. The zone defaults to yours.
 - Try it: `curl 'http://localhost:5173/api/fetch-meta?url=https://example.com'` while `npm run dev` runs returns `{"source":"https://example.com/","title":"Example Domain"}`.
@@ -97,6 +97,12 @@ The default provider is **None**: rule-based, offline, no key. Everything in the
 | Ollama | [Ollama](https://ollama.com) running on your computer and `ollama pull llama3.2` | `llama3.2` | Ollama accepts browser requests from `127.0.0.1` by default. For the hosted app, start it with `OLLAMA_ORIGINS=https://<app-domain> ollama serve`. |
 
 Keys are stored only in this browser (`localStorage`) and sent only to that provider. If a call fails or returns something that does not parse, the app falls back to the rule-based result and tells you. The provider calls were tested with a fake `fetch` only; no real key was used while building.
+
+## How we used Kiro
+
+Kiro CLI 3.2.1 produced the initial plan, scaffold, specs and workspace configuration over ACP in T3 Code. The [deadline engine requirements](.kiro/specs/deadline-engine/requirements.md) and [domain steering](.kiro/steering/deadline-domain.md) connect that work to the deadline state machine, local day boundaries and DST behavior. [Property checks](src/domain/status.property.test.ts) exercise the due-soon boundary and terminal states.
+
+Kiro CLI validated and listed both custom-agent definitions. The hook scripts were tested independently, including a commit-guard check in temporary repositories. [The Kiro evidence log](KIRO_USAGE.md) records the CLI evidence and remaining native IDE and automatic hook checks.
 
 ### Kiro hook scripts
 
@@ -196,11 +202,11 @@ There is no account, telemetry or cloud synchronization. Browser storage is not 
 
 Implemented locally: deadline states and DST handling, SVG scene, keyboard/list controls, first-visit tour, IndexedDB persistence and offline reload, URL capture with manual fallback, calendar export, backup/restore, opt-in reminders, and Séance planning. No runtime AI is required. `npm run lint`, production build, 470 unit/property tests and 23 Chromium browser tests passed on 17 November 2026. The UI was inspected at 1280×800 and 390×844; automated checks do not establish complete WCAG conformance.
 
-See [audit results](reports/summary.md), [design review](docs/design-reviews/2026-11-17.md), [Kiro usage and remaining execution checks](KIRO_USAGE.md) and [submission checklist](SUBMISSION_CHECKLIST.md). The [Devpost story](DEVPOST_STORY.md), [video shotlist](VIDEO_SHOTLIST.md), [blog](BLOG_DRAFT.md) and [social post](SOCIAL_POST.md) are unpublished drafts. No GitHub remote or hosted app is configured yet.
+See [audit results](reports/summary.md), [design review](docs/design-reviews/2026-11-17.md), [Kiro usage and remaining execution checks](KIRO_USAGE.md) and [submission checklist](SUBMISSION_CHECKLIST.md). The [submitted Devpost entry](https://devpost.com/software/deadline-graveyard-jraxov) links the published demo and video. The [story source](DEVPOST_STORY.md), [video shotlist](VIDEO_SHOTLIST.md), [blog draft](BLOG_DRAFT.md) and [social draft](SOCIAL_POST.md) remain available in this repository.
 
 Not verified yet, and needing a person or a deploy:
 
-- `api/fetch-meta.ts` on Vercel's servers. It passed a local `vercel build` and a load test of the built function, but nothing has been deployed. Vercel warns that `"engines": { "node": ">=22.12.0" }` makes it use Node.js 26.x.
+- `api/fetch-meta.ts` on Vercel's servers. It passed a local `vercel build` and a load test of the built function. GitHub Pages serves the static app. Vercel warns that `"engines": { "node": ">=22.12.0" }` makes it use Node.js 26.x.
 - Importing the `.ics` file into Google Calendar, Apple Calendar or Outlook.
 - A real OS notification after granting permission.
 - A live call to Gemini, Groq or Ollama with a real key or a running Ollama.
