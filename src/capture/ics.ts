@@ -79,7 +79,8 @@ function eventLines(item: Item, now: EpochMs): string[] {
 
 /** R2.1, R2.2: one VEVENT per item given (the caller picks which items to export). */
 export function toIcs(items: Item[], now: EpochMs): string {
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:${ICS_PRODID}`, 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  // This download is a calendar snapshot. iTIP PUBLISH would require an organizer for every event.
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:${ICS_PRODID}`, 'CALSCALE:GREGORIAN'];
   for (const item of items) lines.push(...eventLines(item, now));
   lines.push('END:VCALENDAR');
   return `${lines.map(foldLine).join('\r\n')}\r\n`;
