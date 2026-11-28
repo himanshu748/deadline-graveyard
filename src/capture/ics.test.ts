@@ -21,6 +21,11 @@ describe('toIcs (R2.1)', () => {
     expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(1);
   });
 
+  it('exports deadlines as a standalone calendar with no scheduling method', () => {
+    const ics = toIcs([makeItem()], NOW);
+    expect(ics).not.toMatch(/^METHOD[:;]/m);
+  });
+
   it('writes date-only deadlines as all-day DATE values in their own zone', () => {
     const due = toInstant({ date: '2026-09-30', zone: 'Asia/Kolkata' });
     if (!due.ok) throw new Error('fixture');
