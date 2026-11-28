@@ -90,17 +90,24 @@ function boolean(value: unknown, path: string): boolean {
   return value;
 }
 
-function webUrl(value: unknown, path: string): string {
-  const text = string(value, path, LIMITS.url);
+/** A link saved by the deadline form must also pass backup validation. */
+export function deadlineLinkError(text: string): string | undefined {
+  if (text.length > LIMITS.url) return `must be at most ${LIMITS.url} characters`;
   let parsed: URL;
   try {
     parsed = new URL(text);
   } catch {
-    throw new Invalid(path, 'must be an absolute URL');
+    return 'must be an absolute URL';
   }
   // Blocks javascript:, data: and similar schemes before the URL can reach a link.
-  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') throw new Invalid(path, 'must be an http or https URL');
-  return text;
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return 'must be an http or https URL';
+}
+
+function webUrl(value: unknown, path: string): string {
+  if (typeof value !== 'string') throw new Invalid(path, 'must be a string');
+  const error = deadlineLinkError(value);
+  if (error) throw new Invalid(path, error);
+  return value;
 }
 
 function resolution(value: unknown, path: string): Resolution | null {
