@@ -24,9 +24,11 @@ Students and builders who track many overlapping deadlines (hackathons, coursewo
 
 ## Working app URL
 
-**[Open Deadline Graveyard](https://himanshu748.github.io/deadline-graveyard/)** · [Watch the 0:50 walkthrough](https://youtu.be/vlgeK36kLIw) · [Judge instructions](docs/DEVPOST.md) · [Submitted Kiroween entry](https://devpost.com/software/deadline-graveyard-jraxov)
+**[Open Deadline Graveyard](https://deadline-graveyard.vercel.app/)** · [GitHub Pages mirror](https://himanshu748.github.io/deadline-graveyard/) · [Watch the 0:50 walkthrough](https://youtu.be/vlgeK36kLIw) · [Judge instructions](docs/DEVPOST.md) · [Submitted Kiroween entry](https://devpost.com/software/deadline-graveyard-jraxov)
 
-The Pages build supports the tour, deadline lifecycle, Séance, calendar export and offline reload. Use paste or manual entry for event details on this static host. Automatic link metadata lookup uses the separate `/api/fetch-meta` function.
+Both builds support the tour, deadline lifecycle, Séance, calendar export and offline reload. The Vercel build also serves `/api/fetch-meta`, so **Fill in from the link** works there. On the GitHub Pages mirror, use paste or manual entry for event details.
+
+[Kiroween build article](https://dev.to/himanshu_748/when-a-deadline-becomes-a-ghost-building-deadline-graveyard-with-kiro-5g0m)
 
 ### Live screenshot gallery
 
@@ -212,7 +214,7 @@ See [audit results](reports/summary.md), [design review](docs/design-reviews/202
 
 Not verified yet, and needing a person or a deploy:
 
-- `api/fetch-meta.ts` on Vercel's servers. It passed a local `vercel build` and a load test of the built function. GitHub Pages serves the static app. Vercel warns that `"engines": { "node": ">=22.12.0" }` makes it use Node.js 26.x.
+- `api/fetch-meta.ts` on Vercel's servers. It is deployed at `https://deadline-graveyard.vercel.app/api/fetch-meta`; on 29 November 2026 it returned the title for `https://example.com` and `403 blocked-address` for `http://169.254.169.254/`. GitHub Pages serves a static mirror without it. Vercel warns that `"engines": { "node": ">=22.12.0" }` makes it use Node.js 26.x.
 - Importing the `.ics` file into Google Calendar, Apple Calendar or Outlook.
 - A real OS notification after granting permission.
 - A live call to Gemini, Groq or Ollama with a real key or a running Ollama.
