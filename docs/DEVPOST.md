@@ -6,10 +6,10 @@ Deadline Graveyard turns a deadline tracker into a navigable moonlit scene. Acti
 
 ## Try the browser demo
 
-1. Open the demo without signing in. Skip the intro or use its labelled fictional records.
-2. Revive the demo ghost, then mark it submitted and look for the lantern. Open the missed demo scholarship item and write an epitaph.
-3. Choose **Hold a séance** and answer its three questions to get a rule-based plan. Select **List only** to review the same deadlines without the scene.
-4. Open **Export and settings** to download the calendar. After the initial online visit, deadlines and the cached shell remain usable on an offline reload.
+1. Open the [Pages demo](https://himanshu748.github.io/deadline-graveyard/) without signing in. In a fresh browser session, choose **Skip intro**, then **List only** to find **Demo: Weekend game jam submission**.
+2. Open its **Details** and choose **Revive**. Before marking it submitted, use **Export this deadline (.ics)** to download one calendar entry. The other seeded deadlines are not included.
+3. Mark it submitted. Look for **Submitted: lit lanterns** or switch back to the scene for the lantern. **Export this deadline (.ics)** is no longer offered for this submitted item.
+4. For the weekly review, choose **Hold a séance** and answer its three questions. You can also open **Demo: Scholarship essay**, the missed deadline, to edit its epitaph. **Export and settings** offers a calendar for unresolved deadlines and a separate JSON backup. After the initial online visit, deadlines and the cached shell remain usable on an offline reload.
 
 The static Pages build supports manual entry and pasted event details. Automatic link metadata uses the separate `/api/fetch-meta` function. The default planning path needs no API key.
 
