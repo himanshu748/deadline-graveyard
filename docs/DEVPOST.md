@@ -21,6 +21,8 @@ Kiro CLI validated and listed both custom agent definitions. The project tested 
 
 The spec's six correctness properties have corresponding fast-check tests. For example, [status properties](../src/domain/status.property.test.ts) cover the due-soon boundary around actual DST transitions and verify that terminal states remain terminal. The interactive IDE Correctness feature was not run.
 
+The [recorded acceptance replay](deadline-acceptance-replay.md) checks the historical spec-led engine against six fixed cases and documents the missing prompt-only implementation. No new Kiro session ran.
+
 ## Submission fields
 
 | Field | Evidence or value |

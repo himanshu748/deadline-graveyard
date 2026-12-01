@@ -1,0 +1,55 @@
+{
+  "specLed": [
+    {
+      "id": "R1.1",
+      "status": "pass"
+    },
+    {
+      "id": "R1.2",
+      "status": "pass"
+    },
+    {
+      "id": "R1.3",
+      "status": "pass"
+    },
+    {
+      "id": "R3.2 gap",
+      "status": "pass"
+    },
+    {
+      "id": "R3.2 repeat",
+      "status": "pass"
+    },
+    {
+      "id": "R3.4",
+      "status": "pass"
+    }
+  ],
+  "preSpecScaffold": [
+    {
+      "id": "R1.1",
+      "status": "not-available"
+    },
+    {
+      "id": "R1.2",
+      "status": "not-available"
+    },
+    {
+      "id": "R1.3",
+      "status": "not-available"
+    },
+    {
+      "id": "R3.2 gap",
+      "status": "not-available"
+    },
+    {
+      "id": "R3.2 repeat",
+      "status": "not-available"
+    },
+    {
+      "id": "R3.4",
+      "status": "not-available"
+    }
+  ],
+  "promptOnly": null
+}
