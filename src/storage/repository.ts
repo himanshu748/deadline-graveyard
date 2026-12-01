@@ -25,6 +25,7 @@ export interface Repository {
   list(): Promise<Item[]>;
   /** Resolves only after the write is committed (R5.1). */
   put(item: Item): Promise<void>;
+  addMissing(items: Item[]): Promise<number>;
   remove(id: string): Promise<void>;
   getSetting(key: string): Promise<JsonValue | undefined>;
   putSetting(key: string, value: JsonValue): Promise<void>;
@@ -58,6 +59,21 @@ function idbRepository(db: IDBPDatabase<GraveyardDB>): Repository {
     async put(item) {
       const tx = db.transaction('items', 'readwrite');
       await Promise.all([tx.store.put(item), tx.done]);
+    },
+    async addMissing(items) {
+      const tx = db.transaction('items', 'readwrite');
+      const done = tx.done;
+      let added = 0;
+      try {
+        for (const item of items) {
+          if ((await tx.store.getKey(item.id)) !== undefined) continue;
+          await tx.store.add(item);
+          added++;
+        }
+      } finally {
+        await done;
+      }
+      return added;
     },
     async remove(id) {
       const tx = db.transaction('items', 'readwrite');
@@ -108,6 +124,15 @@ export function memoryRepository(): Repository {
     },
     async put(item) {
       items.set(item.id, structuredClone(item));
+    },
+    async addMissing(candidates) {
+      let added = 0;
+      for (const item of candidates) {
+        if (items.has(item.id)) continue;
+        items.set(item.id, structuredClone(item));
+        added++;
+      }
+      return added;
     },
     async remove(id) {
       items.delete(id);

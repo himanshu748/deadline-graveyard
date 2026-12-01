@@ -2,7 +2,7 @@
 // Specs: graveyard-scene, accessible-list-view, first-visit (intro and demo data). Persistence: storage/repository.ts.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { fetchPageMeta, type CaptureResult } from '../capture/client.ts';
-import { toIcs } from '../capture/ics.ts';
+import { toIcs, type ParsedEvent } from '../capture/ics.ts';
 import { bury, editDue, revive, setEpitaph, submit } from '../domain/actions.ts';
 import { toLocal } from '../domain/time.ts';
 import type { ActionErrorCode, EpochMs, Item, Result, Status } from '../domain/types.ts';
@@ -330,6 +330,15 @@ export function App({
   // capture-and-export R2.1: unresolved items only; demo items carry [Demo] (R2.2).
   const exportIcs = () => downloadText(`deadline-graveyard-${today()}.ics`, toIcs(unresolved, clock()), 'text/calendar;charset=utf-8');
 
+  const importCalendar = async (events: ParsedEvent[]) => {
+    if (!repo) throw new Error('Storage is not open yet.');
+    const at = clock();
+    const added = await repo.addMissing(events.map((event) => ({ ...event, createdAt: at, lastActivityAt: at, resolution: null })));
+    setItems(await repo.list());
+    setNow(at);
+    return added;
+  };
+
   const downloadBackup = async () => {
     if (!repo) return;
     downloadText(`deadline-graveyard-backup-${today()}.json`, serializeBackup(await repo.exportBackup(clock())), 'application/json');
@@ -656,6 +665,8 @@ export function App({
         <ToolsDialog
           unresolvedCount={unresolved.length}
           onExportIcs={exportIcs}
+          userZone={userZone}
+          onImportCalendar={importCalendar}
           onDownloadBackup={downloadBackup}
           onRestore={restoreBackup}
           remindersOn={remindersOn}

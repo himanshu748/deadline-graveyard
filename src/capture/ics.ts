@@ -142,12 +142,12 @@ export function parseIcs(text: string): ParsedEvent[] {
   return events;
 }
 
-function toEvent(props: Map<string, ContentLine>): ParsedEvent | null {
+function toEvent(props: Map<string, ContentLine>, defaultZone = 'UTC'): ParsedEvent | null {
   const uid = props.get('UID');
   const start = props.get('DTSTART');
   const summary = props.get('SUMMARY');
   if (!uid || !start || !summary) return null;
-  const zone = normalizeZone(unescapeText(props.get('X-DG-TZID')?.value ?? 'UTC'));
+  const zone = normalizeZone(unescapeText(props.get('X-DG-TZID')?.value ?? defaultZone));
   if (zone === null) return null;
   const demo = props.get('X-DG-DEMO')?.value.toUpperCase() === 'TRUE';
   let title = unescapeText(summary.value);
@@ -164,4 +164,56 @@ function toEvent(props: Map<string, ContentLine>): ParsedEvent | null {
   }
   if (dueAt === null) return null;
   return { id, title, dueAt, zone, dateOnly, demo };
+}
+
+export async function calendarImport(text: string, userZone: string): Promise<{ events: ParsedEvent[]; skipped: number }> {
+  const unfolded = text.replace(/\r?\n[ \t]/g, '');
+  const stack: string[] = [];
+  let props = new Map<string, ContentLine>();
+  let native = false;
+  let skipped = 0;
+  const events: ParsedEvent[] = [];
+  const seen = new Set<string>();
+  const inCalendar = () => stack[0] === 'VCALENDAR';
+  const inEvent = () => inCalendar() && stack.length === 2 && stack[1] === 'VEVENT';
+  for (const raw of unfolded.split(/\r?\n/)) {
+    const line = parseLine(raw);
+    if (!line) continue;
+    const value = line.value.toUpperCase();
+    if (line.name === 'BEGIN') {
+      if (stack.length === 0) native = false;
+      stack.push(value);
+      if (inEvent()) props = new Map();
+    } else if (line.name === 'END') {
+      if (stack.at(-1) !== value) return { events: [], skipped: skipped + 1 };
+      if (inEvent()) {
+        const uid = props.get('UID')?.value;
+        const start = props.get('DTSTART');
+        const kind = start?.params['VALUE']?.toUpperCase();
+        if (start && kind) start.params['VALUE'] = kind;
+        const unsupported = ['RRULE', 'RDATE', 'EXDATE', 'RECURRENCE-ID'].some((name) => props.has(name))
+          || props.get('STATUS')?.value.toUpperCase() === 'CANCELLED' || start?.params['TZID'] !== undefined
+          || (kind !== undefined && kind !== 'DATE' && kind !== 'DATE-TIME');
+        const event = !unsupported && toEvent(props, kind === 'DATE' ? userZone : 'UTC');
+        if (!uid?.trim() || !event || !event.title.trim() || event.title.length > 120) skipped++;
+        else {
+          if (!(native && uid.endsWith(UID_SUFFIX) && /^[\w-]{1,100}$/.test(event.id))) {
+            const digest = await crypto.subtle.digest('SHA-256', encoder.encode(unescapeText(uid)));
+            event.id = `ics-${Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')}`;
+          }
+          if (seen.has(event.id)) skipped++;
+          else {
+            seen.add(event.id);
+            events.push(event);
+          }
+        }
+      }
+      stack.pop();
+    } else if (inCalendar() && stack.length === 1 && line.name === 'PRODID') {
+      native = line.value === ICS_PRODID;
+    } else if (inEvent() && !props.has(line.name)) {
+      props.set(line.name, line);
+    }
+  }
+  return stack.length ? { events: [], skipped: skipped + 1 } : { events, skipped };
 }

@@ -8,6 +8,8 @@ import { DEFAULT_MODELS, DEFAULT_OLLAMA_URL, type ProviderSettings } from '../ll
 import type { PermissionState } from '../notifications/notify.ts';
 import type { Result } from '../domain/types.ts';
 import { Modal } from './Modal.tsx';
+import { CalendarImport } from './CalendarImport.tsx';
+import type { ParsedEvent } from '../capture/ics.ts';
 
 export const PROVIDER_NAMES: Record<ProviderId, string> = {
   none: 'None (rule-based, works offline)',
@@ -21,6 +23,8 @@ export const PROVIDER_SHORT: Record<ProviderId, string> = { none: 'rules', gemin
 export interface ToolsDialogProps {
   unresolvedCount: number;
   onExportIcs: () => void;
+  userZone: string;
+  onImportCalendar: (events: ParsedEvent[]) => Promise<number>;
   onDownloadBackup: () => Promise<void>;
   /** Replaces all data. Resolves to the number of restored items or the validation error. */
   onRestore: (text: string) => Promise<Result<number, BackupError>>;
@@ -180,6 +184,11 @@ export function ToolsDialog(props: ToolsDialogProps) {
         <p role="status" class="hint">
           {backupMessage}
         </p>
+      </section>
+
+      <section class="tools-section" aria-labelledby="tools-calendar-import">
+        <h3 id="tools-calendar-import">Calendar import</h3>
+        <CalendarImport userZone={props.userZone} onImport={props.onImportCalendar} />
       </section>
 
       <section class="tools-section" aria-labelledby="tools-reminders">

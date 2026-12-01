@@ -62,6 +62,43 @@ test('details export only the selected unresolved deadline', async ({ page }) =>
   await expect(dialog.getByRole('button', { name: 'Export this deadline (.ics)' })).toHaveCount(0);
 });
 
+test('calendar previews before adding and never replaces an existing deadline', async ({ page }) => {
+  await startEmpty(page);
+  const openTools = () => page.getByRole('button', { name: 'Export and settings' }).click();
+  const tools = page.getByRole('dialog', { name: 'Export and settings' });
+  const upload = (title: string) => tools.getByLabel('Preview calendar file (.ics)').setInputFiles({
+    name: 'sample.ics',
+    mimeType: 'text/calendar',
+    buffer: Buffer.from([
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', 'UID:poster@example.org',
+      `SUMMARY:${title}`, 'DTSTART;VALUE=DATE:20301204', 'END:VEVENT', 'BEGIN:VEVENT',
+      'UID:weekly@example.org', 'SUMMARY:Weekly call', 'DTSTART:20301205T180000Z',
+      'RRULE:FREQ=WEEKLY', 'END:VEVENT', 'END:VCALENDAR',
+    ].join('\r\n')),
+  });
+  await openTools();
+  await upload('Poster deadline');
+  const preview = tools.getByRole('group', { name: 'Calendar import preview' });
+  await expect(preview).toContainText('Supported events: 1. Skipped as unsupported or duplicate: 1.');
+  await expect(preview).toContainText('Poster deadline');
+  await tools.getByRole('button', { name: 'Cancel calendar import' }).click();
+  await expect(preview).toHaveCount(0);
+  await expect(listEntry(page, 'Poster deadline')).toHaveCount(0);
+  await upload('Poster deadline');
+  await tools.getByRole('button', { name: 'Add calendar deadlines' }).click();
+  await expect(tools.getByText('Added 1 deadline. 0 already in this graveyard.')).toBeVisible();
+  await page.reload();
+  await expect(listEntry(page, 'Poster deadline')).toHaveCount(1);
+  await expect(listEntry(page, 'Weekly call')).toHaveCount(0);
+
+  await openTools();
+  await upload('Changed title from calendar');
+  await tools.getByRole('button', { name: 'Add calendar deadlines' }).click();
+  await expect(tools.getByText('Added 0 deadlines. 1 already in this graveyard.')).toBeVisible();
+  await expect(listEntry(page, 'Poster deadline')).toHaveCount(1);
+  await expect(listEntry(page, 'Changed title from calendar')).toHaveCount(0);
+});
+
 test('mark submitted turns the candle into a lit lantern', async ({ page }) => {
   await startEmpty(page);
   await addDeadline(page, 'Grant form', 3);

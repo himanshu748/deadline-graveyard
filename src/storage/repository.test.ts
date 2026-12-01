@@ -24,6 +24,15 @@ async function open(): Promise<Repository> {
   return repo;
 }
 
+it.each([['IndexedDB', open], ['memory', memoryRepository]] as const)('%s calendar import never overwrites existing items', async (_, create) => {
+  const repo = await create();
+  const existing = makeItem({ title: 'Original', resolution: { kind: 'submitted', at: NOW } });
+  const fresh = makeItem({ id: 'ics-fresh', title: 'First copy' });
+  await repo.put(existing);
+  expect(await repo.addMissing([{ ...existing, title: 'Replacement', resolution: null }, fresh, { ...fresh, title: 'Duplicate' }])).toBe(1);
+  expect(await repo.list()).toEqual([existing, fresh]);
+});
+
 describe('IndexedDB repository', () => {
   // Validates: deadline-engine R5.1, R5.2
   it('persists items so a newly opened repository loads them', async () => {

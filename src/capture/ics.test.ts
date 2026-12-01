@@ -2,10 +2,43 @@
 import { describe, expect, it } from 'vitest';
 import { toInstant } from '../domain/time.ts';
 import { DUE, makeItem } from '../domain/test-items.ts';
-import { escapeText, foldLine, parseIcs, toIcs, unescapeText } from './ics.ts';
+import { calendarImport, escapeText, foldLine, parseIcs, toIcs, unescapeText } from './ics.ts';
 
 const NOW = Date.UTC(2026, 10, 15, 12, 0, 0);
 const octets = (s: string) => new TextEncoder().encode(s).length;
+
+describe('calendar import', () => {
+  const event = (uid: string, start: string, ...fields: string[]) =>
+    ['BEGIN:VEVENT', `UID:${uid}`, start, 'SUMMARY:Poster\\, final', ...fields, 'END:VEVENT'];
+  const calendar = (...lines: string[][]) => ['BEGIN:VCALENDAR', ...lines.flat(), 'END:VCALENDAR'].join('\r\n');
+
+  it('preserves application IDs and date-only zones from its own export', async () => {
+    const item = makeItem({ dateOnly: true, zone: 'America/Los_Angeles' });
+    const text = toIcs([item], NOW);
+    expect(await calendarImport(text, 'Asia/Kolkata')).toEqual({ events: parseIcs(text), skipped: 0 });
+  });
+
+  it('imports distinct one-off events and rejects schedules it cannot represent', async () => {
+    const text = calendar(
+      event('1@example.org', 'DTSTART:20261204T220000Z'),
+      event('2@example.org', 'DTSTART;VALUE=DATE:20261205', 'BEGIN:VALARM', 'SUMMARY:Ignore alarm', 'END:VALARM'),
+      event('1@example.org', 'DTSTART:20261204T230000Z'),
+      event('3@example.org', 'DTSTART:20261204T220000Z', 'RRULE:FREQ=WEEKLY'),
+      event('4@example.org', 'DTSTART;TZID=America/New_York:20261204T220000'),
+      event('5@example.org', 'DTSTART:20261204T220000Z', 'STATUS:CANCELLED'),
+      event('6@example.org', 'DTSTART:20261204T220000'),
+    );
+    const result = await calendarImport(text, 'Asia/Kolkata');
+    expect(result.skipped).toBe(5);
+    expect(result.events).toMatchObject([
+      { title: 'Poster, final', dueAt: Date.UTC(2026, 11, 4, 22), dateOnly: false, zone: 'UTC' },
+      { title: 'Poster, final', dueAt: Date.UTC(2026, 11, 5, 18, 29, 59), dateOnly: true, zone: 'Asia/Kolkata' },
+    ]);
+    expect(result.events[0]!.id).toMatch(/^ics-[a-f0-9]{64}$/);
+    expect(await calendarImport(text, 'Asia/Kolkata')).toEqual(result);
+    expect((await calendarImport(text.replace('END:VCALENDAR', ''), 'UTC')).events).toEqual([]);
+  });
+});
 
 describe('toIcs (R2.1)', () => {
   it('writes a calendar with one VEVENT per item, UID, DTSTAMP, SUMMARY and a UTC DTSTART', () => {

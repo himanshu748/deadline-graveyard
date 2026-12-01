@@ -81,6 +81,12 @@ From an unresolved deadline’s **Details**, choose **Export this deadline (.ics
 
 **Export to calendar (.ics)** downloads one event per unresolved deadline. Timed deadlines are written in UTC, so any calendar app shows the right moment in your zone; date-only deadlines become all-day events. Demo items are marked `[Demo]`. The file has no `VTIMEZONE` blocks; the deadline's own zone is kept in a custom `X-DG-TZID` line that other apps ignore. A 29 November 2026 check imported the public demo’s download into an empty local khal 0.14.1 calendar set to Asia/Kolkata. The two unresolved deadlines appeared at the times shown in the app, and the submitted game jam was excluded. Importing the same file twice kept exactly two events.
 
+### Add deadlines from a calendar
+
+In **Export and settings → Calendar import**, choose **Preview calendar file (.ics)**, review the supported events and skipped count, then choose **Add calendar deadlines**. Files stay in the browser. Import adds missing deadlines by calendar event ID; importing again never replaces dates, titles, or statuses already saved.
+
+This is an add-only import, not calendar sync. It supports one-off UTC and all-day events in files up to 1 MB, using the browser zone for external all-day dates. Recurring, cancelled, floating-time, and events with a `TZID` are skipped instead of guessing their schedules. Only titles and dates are imported, not calendar descriptions, reminders, or attachments. Use JSON backup for a full Graveyard restore.
+
 ### Backup and restore
 
 **Download backup** saves every deadline and setting as JSON. **Restore backup** asks before replacing anything and, if the file is not a valid backup, says which field failed and changes nothing. AI keys are never in the backup.
