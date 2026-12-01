@@ -12,6 +12,7 @@ export interface DetailDialogProps {
   onAction: (action: Exclude<EntryAction, 'edit' | 'epitaph'>) => Promise<string | null>;
   onSaveEpitaph: (text: string) => Promise<string | null>;
   onEdit: () => void;
+  onExport?: () => void;
   onDelete: () => Promise<void>;
   onClose: () => void;
 }
@@ -22,7 +23,7 @@ const SUCCESS: Record<'submit' | 'revive' | 'bury', string> = {
   bury: 'Buried. Its tombstone stands in the graveyard.',
 };
 
-export function DetailDialog({ entry, onAction, onSaveEpitaph, onEdit, onDelete, onClose }: DetailDialogProps) {
+export function DetailDialog({ entry, onAction, onSaveEpitaph, onEdit, onExport, onDelete, onClose }: DetailDialogProps) {
   const [epitaph, setEpitaph] = useState(entry.epitaph ?? '');
   const [message, setMessage] = useState<{ kind: 'error' | 'success'; text: string } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -92,6 +93,7 @@ export function DetailDialog({ entry, onAction, onSaveEpitaph, onEdit, onDelete,
             {ACTION_LABELS.edit}
           </button>
         ) : null}
+        {onExport ? <button type="button" class="btn" onClick={onExport}>Export this deadline (.ics)</button> : null}
         {confirmDelete ? (
           <>
             <button type="button" class="btn btn-danger" onClick={() => void onDelete()}>

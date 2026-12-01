@@ -75,6 +75,8 @@ Paste an event URL in the add form and press **Fill in from the link**. The app 
 
 ### Calendar export (.ics)
 
+From an unresolved deadline’s **Details**, choose **Export this deadline (.ics)** to download only that event. The bulk export remains in Tools.
+
 **Export to calendar (.ics)** downloads one event per unresolved deadline. Timed deadlines are written in UTC, so any calendar app shows the right moment in your zone; date-only deadlines become all-day events. Demo items are marked `[Demo]`. The file has no `VTIMEZONE` blocks; the deadline's own zone is kept in a custom `X-DG-TZID` line that other apps ignore. A 29 November 2026 check imported the public demo’s download into an empty local khal 0.14.1 calendar set to Asia/Kolkata. The two unresolved deadlines appeared at the times shown in the app, and the submitted game jam was excluded. Importing the same file twice kept exactly two events.
 
 ### Backup and restore

@@ -480,6 +480,7 @@ export function App({
   };
 
   const detailEntry = dialog?.kind === 'detail' ? entriesById.get(dialog.id) : undefined;
+  const calendarItem = unresolved.find((item) => item.id === detailEntry?.id);
   const formItem = dialog?.kind === 'form' && dialog.id ? findItem(dialog.id) : undefined;
   const soundSupported = isSoundSupported();
 
@@ -632,6 +633,7 @@ export function App({
             return applyResult(setEpitaph(item, text, clock()));
           }}
           onEdit={() => setDialog({ kind: 'form', id: detailEntry.id })}
+          {...(calendarItem ? { onExport: () => downloadText(`deadline-graveyard-${today()}.ics`, toIcs([calendarItem], clock()), 'text/calendar;charset=utf-8') } : {})}
           onDelete={async () => {
             const id = detailEntry.id;
             setItems((list) => list.filter((i) => i.id !== id));
