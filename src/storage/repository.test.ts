@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { itemArb } from '../domain/arbitraries.ts';
 import { DAY, DUE, makeItem } from '../domain/test-items.ts';
 import { serializeBackup } from './backup.ts';
-import { memoryRepository, openRepository, type Repository } from './repository.ts';
+import { memoryRepository, openRepository, planMissing, type Repository } from './repository.ts';
 
 const NOW = DUE - 3 * DAY;
 
@@ -23,6 +23,33 @@ async function open(): Promise<Repository> {
   expect(persistent).toBe(true);
   return repo;
 }
+
+it.each([['IndexedDB', open], ['memory', memoryRepository]] as const)('%s calendar import never overwrites existing items', async (_, create) => {
+  const repo = await create();
+  const existing = makeItem({ title: 'Original', resolution: { kind: 'submitted', at: NOW } });
+  const fresh = makeItem({ id: 'ics-fresh', title: 'First copy' });
+  await repo.put(existing);
+  expect(await repo.addMissing([{ ...existing, title: 'Replacement', resolution: null }, fresh, { ...fresh, title: 'Duplicate' }]))
+    .toEqual({ added: 1, existing: 2, overCapacity: 0 });
+  expect(await repo.list()).toEqual([existing, fresh]);
+});
+
+it('calendar import keeps the resulting backup restorable at the deadline limit', async () => {
+  const repo = await open();
+  const existing = Array.from({ length: 9_999 }, (_, i) => makeItem({ id: `fixture-${i}` }));
+  const backup = await repo.exportBackup(NOW);
+  expect((await repo.importBackup({ ...backup, items: existing })).ok).toBe(true);
+  const candidates = [makeItem({ id: 'first-import' }), makeItem({ id: 'overflow-import' })];
+  expect(planMissing(existing.map((item) => item.id), candidates)).toMatchObject({
+    batch: candidates.slice(0, 1), added: 1, existing: 0, overCapacity: 1,
+  });
+  expect(await repo.addMissing(candidates)).toEqual({ added: 1, existing: 0, overCapacity: 1 });
+  const exported = await repo.exportBackup(NOW);
+  expect(exported.items).toHaveLength(10_000);
+  expect(exported.items.some((item) => item.id === 'first-import')).toBe(true);
+  expect(exported.items.some((item) => item.id === 'overflow-import')).toBe(false);
+  expect((await repo.importBackup(exported)).ok).toBe(true);
+}, 15_000);
 
 describe('IndexedDB repository', () => {
   // Validates: deadline-engine R5.1, R5.2

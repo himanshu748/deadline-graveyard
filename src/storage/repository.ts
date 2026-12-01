@@ -5,6 +5,7 @@ import type { EpochMs, Item, Result } from '../domain/types.ts';
 import {
   BACKUP_FORMAT,
   BACKUP_VERSION,
+  LIMITS,
   validateBackup,
   type Backup,
   type BackupError,
@@ -25,6 +26,7 @@ export interface Repository {
   list(): Promise<Item[]>;
   /** Resolves only after the write is committed (R5.1). */
   put(item: Item): Promise<void>;
+  addMissing(items: Item[]): Promise<AddMissingResult>;
   remove(id: string): Promise<void>;
   getSetting(key: string): Promise<JsonValue | undefined>;
   putSetting(key: string, value: JsonValue): Promise<void>;
@@ -39,6 +41,30 @@ export interface Repository {
 
 const byId = (a: Item, b: Item) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 const byKey = (a: Setting, b: Setting) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+
+export interface AddMissingResult {
+  added: number;
+  existing: number;
+  overCapacity: number;
+}
+
+export function planMissing<T extends { id: string }>(ids: Iterable<string>, candidates: T[]) {
+  const seen = new Set(ids);
+  const room = Math.max(0, LIMITS.items - seen.size);
+  const batch: T[] = [];
+  let existing = 0;
+  let overCapacity = 0;
+  for (const item of candidates) {
+    if (seen.has(item.id)) {
+      existing++;
+      continue;
+    }
+    seen.add(item.id);
+    if (batch.length === room) overCapacity++;
+    else batch.push(item);
+  }
+  return { batch, added: batch.length, existing, overCapacity };
+}
 
 function backupOf(items: Item[], settings: Setting[], now: EpochMs): Backup {
   return {
@@ -58,6 +84,17 @@ function idbRepository(db: IDBPDatabase<GraveyardDB>): Repository {
     async put(item) {
       const tx = db.transaction('items', 'readwrite');
       await Promise.all([tx.store.put(item), tx.done]);
+    },
+    async addMissing(items) {
+      const tx = db.transaction('items', 'readwrite');
+      const done = tx.done;
+      try {
+        const { batch, ...result } = planMissing(await tx.store.getAllKeys(), items);
+        await Promise.all(batch.map((item) => tx.store.add(item)));
+        return result;
+      } finally {
+        await done;
+      }
     },
     async remove(id) {
       const tx = db.transaction('items', 'readwrite');
@@ -108,6 +145,11 @@ export function memoryRepository(): Repository {
     },
     async put(item) {
       items.set(item.id, structuredClone(item));
+    },
+    async addMissing(candidates) {
+      const { batch, ...result } = planMissing(items.keys(), candidates);
+      for (const item of batch) items.set(item.id, structuredClone(item));
+      return result;
     },
     async remove(id) {
       items.delete(id);
