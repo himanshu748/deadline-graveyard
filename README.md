@@ -28,7 +28,7 @@ Students and builders who track many overlapping deadlines (hackathons, coursewo
 
 Both builds support the tour, deadline lifecycle, Séance, calendar export and offline reload. The Vercel build also serves `/api/fetch-meta`, so **Fill in from the link** works there. On the GitHub Pages mirror, use paste or manual entry for event details.
 
-[Kiroween build and Kiro evidence](KIRO_USAGE.md)
+[Kiroween build article](https://dev.to/himanshu_748/when-a-deadline-becomes-a-ghost-building-deadline-graveyard-with-kiro-5g0m)
 
 **Quick judge run:** Skip the intro, switch to **List only**, and open **Details** for **Demo: Weekend game jam submission**. Revive the ghost, export that one deadline, then mark it submitted. Look for **Submitted: lit lanterns** in the list, or switch back to the scene to see the lantern. [Expected results and the full demo route](docs/DEVPOST.md#try-the-browser-demo).
 
