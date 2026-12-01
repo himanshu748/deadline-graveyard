@@ -15,6 +15,7 @@ import type { EpochMs, Item } from '../domain/types.ts';
 export const ICS_PRODID = '-//Deadline Graveyard//Deadline Graveyard 0.1//EN';
 export const UID_SUFFIX = '@deadline-graveyard';
 export const DEMO_PREFIX = '[Demo] ';
+export const MAX_CALENDAR_TITLE = 120;
 const MAX_OCTETS = 75;
 
 export function escapeText(value: string): string {
@@ -212,7 +213,7 @@ Promise<{ events: ParsedEvent[]; skipped: number; methodSkipped?: { cancelled: n
           || props.get('STATUS')?.value.toUpperCase() === 'CANCELLED' || start?.params['TZID'] !== undefined
           || (kind !== undefined && kind !== 'DATE' && kind !== 'DATE-TIME');
         const event = !unsupported && toEvent(props, kind === 'DATE' ? userZone : 'UTC');
-        if (!uid?.trim() || !event || !event.title.trim() || event.title.length > 120) skipped++;
+        if (!uid?.trim() || !event || !event.title.trim() || event.title.length > MAX_CALENDAR_TITLE) skipped++;
         else {
           if (!(native && uid.endsWith(UID_SUFFIX) && /^[\w-]{1,100}$/.test(event.id))) {
             const digest = await crypto.subtle.digest('SHA-256', encoder.encode(unescapeText(uid)));

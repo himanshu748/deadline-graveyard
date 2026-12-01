@@ -1,4 +1,5 @@
 import { Temporal } from 'temporal-polyfill';
+import { MAX_CALENDAR_TITLE } from '../capture/ics.ts';
 import { toInstant, toLocal } from './time.ts';
 import type { EpochMs, Item } from './types.ts';
 
@@ -17,7 +18,7 @@ export function weeklyRecovery(items: readonly Item[], now: EpochMs, zone: strin
     if (!slot.ok) continue;
     day.reviews.push({ original, suggestion: {
       id: 'recovery-' + original.id,
-      title: 'Recover: ' + original.title,
+      title: ('Recover: ' + original.title).slice(0, MAX_CALENDAR_TITLE).replace(/[\uD800-\uDBFF]$/u, ''),
       ...(original.url ? { url: original.url } : {}),
       dueAt: slot.epochMs,
       dateOnly: true,

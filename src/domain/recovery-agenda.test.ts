@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { calendarImport, toIcs } from '../capture/ics.ts';
 import { weeklyRecovery } from './recovery-agenda.ts';
 import type { Item } from './types.ts';
 
@@ -19,4 +20,11 @@ test('proposes local calendar days for unresolved past imports without mutating 
   expect(days.flatMap((day) => day.reviews.map((review) => review.original.id))).toEqual(['old', 'past']);
   expect(days[0]?.reviews[0]?.suggestion).toMatchObject({ dateOnly: true, zone: 'America/Los_Angeles', id: 'recovery-old' });
   expect(earlier.dueAt).toBe(now - 2000);
+});
+
+test('agenda exports a maximum-length original as a valid importable calendar title', async () => {
+  const original = { ...base, title: 'a'.repeat(110) + '🎃' + 'b'.repeat(8) };
+  const suggestion = weeklyRecovery([original], now, 'UTC')[0]!.reviews[0]!.suggestion;
+  expect(suggestion.title).toBe('Recover: ' + 'a'.repeat(110));
+  expect((await calendarImport(toIcs([suggestion], now), 'UTC')).events[0]?.title).toBe(suggestion.title);
 });
