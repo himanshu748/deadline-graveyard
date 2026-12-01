@@ -79,6 +79,7 @@ Five hook files in [`.kiro/hooks/`](.kiro/hooks), in the documented `version: "v
 | [hook-smoke.json](.kiro/hooks/hook-smoke.json) | `SessionStart`; `PostFileSave` on `src/` | Appends a timestamped line to `reports/raw/hook-smoke.log` (gitignored, outside `.kiro`) so the author can see whether hooks fire under ACP. | Script run by hand. Firing inside a real Kiro session: not yet checked. |
 
 Known limits, stated plainly:
+- `tests/hooks/tests-on-save.test.ts` replays a `PostFileSave` payload through the real command hook. A saved domain file runs related tests; an entry point with no related Vitest tests reports that none ran. This checks the command, not native Kiro dispatch.
 - The docs show the STDIN payload for an MCP tool but not the `tool_input` field names for `execute_bash`, so the scripts read `tool_input.command` and fall back to the first string field.
 - When one command both stages and commits (`git add x && git commit`), the guard also scans unstaged tracked changes and checks untracked file names, but it does not read untracked file contents.
 - Whether hooks fire when T3 Code drives `kiro-cli` over ACP is not verified yet. This session started before the hook files existed, so its own commits were not guarded by the hook; the guard was run by hand before committing.

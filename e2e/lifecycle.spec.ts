@@ -4,6 +4,7 @@
 // 7-day ghost rule is driven with page.clock (https://playwright.dev/docs/clock) instead of
 // waiting. Each test starts from an empty graveyard (intro skipped, demo cleared, helpers.ts).
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 import { addDeadline, seriousViolations, startEmpty } from './helpers.ts';
 
 const DAY = 86_400_000;
@@ -44,6 +45,21 @@ test('a deadline added by hand shows as a candle in the scene and as an entry in
   await expect(entry).toHaveAttribute('data-status', 'active');
   await expect(entry.locator('.entry-status')).toHaveText('active');
   await expect(page.locator('[data-group="active"] h3')).toHaveText(/\(1\)$/);
+});
+
+test('details export only the selected unresolved deadline', async ({ page }) => {
+  await startEmpty(page);
+  await addDeadline(page, 'Calendar export target', 72);
+  await addDeadline(page, 'Private other deadline', 96);
+  await listEntry(page, 'Calendar export target').getByRole('button', { name: /^Details/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'Calendar export target' });
+  const download = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Export this deadline (.ics)' }).click();
+  const contents = await readFile((await (await download).path())!, 'utf8');
+  expect(contents).toContain('SUMMARY:Calendar export target');
+  expect(contents).not.toContain('Private other deadline');
+  await dialog.getByRole('button', { name: 'Mark submitted' }).click();
+  await expect(dialog.getByRole('button', { name: 'Export this deadline (.ics)' })).toHaveCount(0);
 });
 
 test('mark submitted turns the candle into a lit lantern', async ({ page }) => {
