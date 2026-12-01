@@ -28,6 +28,10 @@ const result = run('npx', ['vitest', 'related', '--run', '--passWithNoTests', /*
 const output = `${result.stdout}\n${result.stderr}`;
 
 if (result.code === 0) {
+  if (/No (?:affected )?test files found/i.test(output)) {
+    process.stdout.write(`tests-on-save: no related tests found for ${rel}; no tests ran\n`);
+    process.exit(0);
+  }
   process.stdout.write(`tests-on-save: related tests for ${rel} passed\n${tail(output, 6)}\n`);
   process.exit(0);
 }
