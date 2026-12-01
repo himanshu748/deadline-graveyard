@@ -43,7 +43,7 @@ export const LIMITS = {
 
 const BACKUP_KEYS = new Set(['format', 'version', 'exportedAt', 'items', 'settings']);
 const ITEM_KEYS = new Set([
-  'id', 'title', 'url', 'dueAt', 'zone', 'dateOnly', 'createdAt', 'lastActivityAt', 'resolution', 'epitaph', 'notes', 'demo',
+  'id', 'title', 'url', 'dueAt', 'zone', 'dateOnly', 'createdAt', 'lastActivityAt', 'resolution', 'epitaph', 'notes', 'demo', 'calendarImported',
 ]);
 
 class Invalid extends Error {
@@ -135,6 +135,7 @@ function item(value: unknown, path: string): Item {
   if ('url' in raw) result.url = webUrl(raw.url, `${path}.url`);
   if ('epitaph' in raw) result.epitaph = string(raw.epitaph, `${path}.epitaph`, EPITAPH_MAX_LENGTH);
   if ('notes' in raw) result.notes = string(raw.notes, `${path}.notes`, LIMITS.notes);
+  if ('calendarImported' in raw) result.calendarImported = boolean(raw.calendarImported, `${path}.calendarImported`);
   return result;
 }
 

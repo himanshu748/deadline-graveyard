@@ -28,6 +28,7 @@ export interface Item {
   notes?: string;
   /** Seeded demo data, always labelled Demo in the UI. */
   demo: boolean;
+  calendarImported?: boolean;
 }
 
 /** Time-only state, from `now` and `dueAt`. */
