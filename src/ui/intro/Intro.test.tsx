@@ -108,6 +108,7 @@ describe('start conditions (R1.1, R2.1, R2.6)', () => {
 describe('skip (R1.3, R1.5)', () => {
   it('Skip intro ends the tour, saves the flag, keeps the demo and focuses the first scene item', async () => {
     const { root, repo } = await mount();
+    expect(root.querySelector('dialog')?.textContent).toContain('find the demo ghost, revive it');
     await press(root, 'Skip intro');
     expect(root.querySelector('dialog')).toBeNull();
     expect(await repo.getSetting(SETTING_INTRO_SEEN)).toBe(true);
