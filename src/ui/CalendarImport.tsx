@@ -1,14 +1,17 @@
 import { useRef, useState } from 'preact/hooks';
 import { calendarImport, type ParsedEvent } from '../capture/ics.ts';
 import { toLocal } from '../domain/time.ts';
+import { LIMITS } from '../storage/backup.ts';
+import { planMissing, type AddMissingResult } from '../storage/repository.ts';
 
 const MAX_FILE_BYTES = 1_000_000;
 
-export function CalendarImport({ userZone, onImport }: { userZone: string; onImport: (events: ParsedEvent[]) => Promise<number> }) {
+export function CalendarImport({ userZone, itemIds, onImport }: { userZone: string; itemIds: string[]; onImport: (events: ParsedEvent[]) => Promise<AddMissingResult> }) {
   const [preview, setPreview] = useState<Awaited<ReturnType<typeof calendarImport>> | null>(null);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const plan = preview && planMissing(itemIds, preview.events);
 
   const pick = async (event: Event) => {
     const field = event.currentTarget as HTMLInputElement;
@@ -37,9 +40,9 @@ export function CalendarImport({ userZone, onImport }: { userZone: string; onImp
     if (!preview || busy) return;
     setBusy(true);
     try {
-      const added = await onImport(preview.events);
-      const existing = preview.events.length - added;
-      setMessage(`Added ${added} deadline${added === 1 ? '' : 's'}. ${existing} already in this graveyard.`);
+      const { added, existing, overCapacity } = await onImport(preview.events);
+      const overflow = overCapacity ? ` ${overCapacity} skipped because the graveyard is full.` : '';
+      setMessage(`Added ${added} deadline${added === 1 ? '' : 's'}. ${existing} already in this graveyard.${overflow}`);
       setPreview(null);
     } catch {
       setMessage('Could not save the calendar deadlines to this browser.');
@@ -55,9 +58,11 @@ export function CalendarImport({ userZone, onImport }: { userZone: string; onImp
         Preview calendar file (.ics)
         <input ref={input} type="file" accept="text/calendar,.ics" class="visually-hidden" disabled={busy} onChange={(event) => void pick(event)} />
       </label>
-      {preview ? (
+      {preview && plan ? (
         <div class="confirm" role="group" aria-label="Calendar import preview">
           <p>Supported events: {preview.events.length}. Skipped as unsupported or duplicate: {preview.skipped}.</p>
+          <p>New deadlines that fit: {plan.added}. Already in this graveyard: {plan.existing}.</p>
+          {plan.overCapacity ? <p>{plan.overCapacity} will not be added: the graveyard holds at most {LIMITS.items.toLocaleString('en-US')} deadlines.</p> : null}
           <ul>
             {preview.events.slice(0, 5).map((event) => {
               const local = toLocal(event.dueAt, event.zone);
@@ -66,7 +71,7 @@ export function CalendarImport({ userZone, onImport }: { userZone: string; onImp
           </ul>
           {preview.events.length > 5 ? <p>And {preview.events.length - 5} more.</p> : null}
           <div class="panel-actions">
-            <button type="button" class="btn btn-primary" disabled={busy} onClick={() => void confirm()}>Add calendar deadlines</button>
+            <button type="button" class="btn btn-primary" disabled={busy || (plan.overCapacity > 0 && plan.added === 0)} onClick={() => void confirm()}>Add calendar deadlines</button>
             <button type="button" class="btn" disabled={busy} onClick={() => { setPreview(null); input.current?.focus(); }}>Cancel calendar import</button>
           </div>
         </div>

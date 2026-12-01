@@ -333,10 +333,10 @@ export function App({
   const importCalendar = async (events: ParsedEvent[]) => {
     if (!repo) throw new Error('Storage is not open yet.');
     const at = clock();
-    const added = await repo.addMissing(events.map((event) => ({ ...event, createdAt: at, lastActivityAt: at, resolution: null })));
+    const result = await repo.addMissing(events.map((event) => ({ ...event, createdAt: at, lastActivityAt: at, resolution: null })));
     setItems(await repo.list());
     setNow(at);
-    return added;
+    return result;
   };
 
   const downloadBackup = async () => {
@@ -666,6 +666,7 @@ export function App({
           unresolvedCount={unresolved.length}
           onExportIcs={exportIcs}
           userZone={userZone}
+          itemIds={items.map((item) => item.id)}
           onImportCalendar={importCalendar}
           onDownloadBackup={downloadBackup}
           onRestore={restoreBackup}
