@@ -140,6 +140,7 @@ export function Intro({ step, mode, ghostStatus, demoCount, onNext, onSkip, onRe
         ) : null}
         {tour ? (
           <>
+            {step === TOUR[0] ? <p class="hint">Short on time? Skip the intro and use List only to find the demo ghost, revive it, and mark its deadline submitted.</p> : null}
             {!full ? <p class="hint">Motion is reduced, so each step waits for Next.</p> : null}
             <div key="tour" class="panel-actions intro-controls">
               <button type="button" class="btn" onClick={onSkip}>

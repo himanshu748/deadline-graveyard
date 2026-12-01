@@ -122,6 +122,8 @@ Kiro CLI 3.2.1 produced the initial plan, scaffold, specs and workspace configur
 
 Kiro CLI validated and listed both custom-agent definitions. The hook scripts were tested independently, including a commit-guard check in temporary repositories. [The Kiro evidence log](KIRO_USAGE.md) records the CLI evidence and remaining native IDE and automatic hook checks.
 
+The evidence log also records the [spec-driven versus vibe-coding comparison](KIRO_USAGE.md#spec-driven-vs-vibe-coding) and [MCP checks](KIRO_USAGE.md#mcp). The MCP handshakes were standalone checks, not Kiro-agent tool calls.
+
 ### Kiro hook scripts
 
 The hooks in `.kiro/hooks/` call Node scripts in `scripts/hooks/` that also run on their own. Their pure logic is unit-tested by `npm test` (`tests/hooks/`).
