@@ -51,6 +51,19 @@ describe('calendar import', () => {
     expect(await calendarImport(text, 'Asia/Kolkata')).toEqual(result);
     expect((await calendarImport(text.replace('END:VCALENDAR', ''), 'UTC')).events).toEqual([]);
   });
+
+  it('keeps the summary after a quoted alternate representation URI', async () => {
+    const imported = await calendarImport(calendar([
+      'BEGIN:VEVENT',
+      'UID:altrep@example.org',
+      'DTSTART;VALUE=DATE:20261205',
+      'SUMMARY;ALTREP="https://example.org/notes;a=b":Poster\\, final',
+      'END:VEVENT',
+    ]), 'UTC');
+    expect(imported.events).toMatchObject([{ title: 'Poster, final', dateOnly: true }]);
+    const quotedDate = await calendarImport(calendar(event('date@example.org', 'DTSTART;VALUE="DATE":20261205')), 'UTC');
+    expect(quotedDate.events).toMatchObject([{ dateOnly: true }]);
+  });
 });
 
 describe('toIcs (R2.1)', () => {

@@ -102,14 +102,31 @@ interface ContentLine {
 }
 
 function parseLine(line: string): ContentLine | null {
-  // Our output never quotes parameter values, so the first ':' ends the name and parameters.
-  const colon = line.indexOf(':');
+  let quoted = false;
+  let colon = -1;
+  const parts: string[] = [];
+  let start = 0;
+  for (let i = 0; i < line.length; i++) {
+    const char = line[i];
+    if (char === '"') quoted = !quoted;
+    else if (!quoted && char === ';') {
+      parts.push(line.slice(start, i));
+      start = i + 1;
+    } else if (!quoted && char === ':') {
+      colon = i;
+      break;
+    }
+  }
   if (colon < 0) return null;
-  const [name = '', ...rawParams] = line.slice(0, colon).split(';');
-  const params: Record<string, string> = {};
+  parts.push(line.slice(start, colon));
+  const [name = '', ...rawParams] = parts;
+  const params: Record<string, string> = Object.create(null);
   for (const p of rawParams) {
     const eq = p.indexOf('=');
-    if (eq > 0) params[p.slice(0, eq).toUpperCase()] = p.slice(eq + 1);
+    if (eq > 0) {
+      const value = p.slice(eq + 1);
+      params[p.slice(0, eq).toUpperCase()] = value.startsWith('"') && value.endsWith('"') ? value.slice(1, -1) : value;
+    }
   }
   return { name: name.toUpperCase(), params, value: line.slice(colon + 1) };
 }
