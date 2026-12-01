@@ -24,6 +24,7 @@ for (const width of [1280, 390]) {
     await page.getByRole('button', { name: 'Weekly recovery agenda' }).click();
     const agenda = page.getByRole('dialog', { name: 'Weekly recovery agenda' });
     await expect(agenda.getByRole('checkbox', { name: 'Grant draft' })).toBeVisible();
+    await expect(agenda.getByText('Original deadline: 2026-11-20 18:00:00 · UTC')).toBeVisible();
     await expect(agenda.getByRole('checkbox', { name: 'Poster submission' })).toBeVisible();
     await expect(agenda.getByRole('checkbox', { name: 'Future ceremony' })).toHaveCount(0);
     await agenda.getByRole('checkbox', { name: 'Grant draft' }).check();

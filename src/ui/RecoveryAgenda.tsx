@@ -23,7 +23,9 @@ export function RecoveryAgenda({ items, now, zone, onClose }: {
         <section class="tools-section" key={day.date}>
           <h3><time dateTime={day.date}>{day.date}</time></h3>
           <ul>
-            {day.reviews.map(({ original }) => (
+            {day.reviews.map(({ original }) => {
+              const local = toLocal(original.dueAt, original.zone);
+              return (
               <li key={original.id}>
                 <label>
                   <input type="checkbox" checked={selected.has(original.id)} onChange={(event) => {
@@ -33,9 +35,10 @@ export function RecoveryAgenda({ items, now, zone, onClose }: {
                     setSelected(next);
                   }} /> {original.title}
                 </label>
-                <p class="hint">Original deadline: {toLocal(original.dueAt, original.zone).date} · {original.zone}</p>
+                <p class="hint">Original deadline: {local.date}{original.dateOnly ? ' (all day)' : ` ${local.time}`} · {original.zone}</p>
               </li>
-            ))}
+              );
+            })}
           </ul>
         </section>
       ))}
