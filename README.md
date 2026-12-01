@@ -30,6 +30,8 @@ Both builds support the tour, deadline lifecycle, Séance, calendar export and o
 
 [Kiroween build article](https://dev.to/himanshu_748/when-a-deadline-becomes-a-ghost-building-deadline-graveyard-with-kiro-5g0m)
 
+**Quick judge run:** Skip the intro, switch to **List only**, and open **Details** for **Demo: Weekend game jam submission**. Revive the ghost, export that one deadline, then mark it submitted. Look for **Submitted: lit lanterns** in the list, or switch back to the scene to see the lantern. [Expected results and the full demo route](docs/DEVPOST.md#try-the-browser-demo).
+
 ### Live screenshot gallery
 
 Both captures use the labeled demo deadlines from the [public Pages build](https://himanshu748.github.io/deadline-graveyard/) in fresh browser sessions without an account. The [deployment run](https://github.com/himanshu748/deadline-graveyard/actions/runs/46170366312) identifies the source commit.
