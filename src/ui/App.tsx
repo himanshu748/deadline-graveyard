@@ -27,6 +27,7 @@ import { clearDemo, DEMO_IDS, demoItems, SETTING_INTRO_SEEN, shouldStartIntro, w
 import { Intro } from './intro/Intro.tsx';
 import { nextStep, stepFocus, type IntroStep } from './intro/steps.ts';
 import { LIST_HEADING_ID, ListView } from './ListView.tsx';
+import { RecoveryAgenda } from './RecoveryAgenda.tsx';
 import { PROVIDER_SHORT, ToolsDialog } from './ToolsDialog.tsx';
 import { CHANGE_MESSAGES, deriveViewModel, diffStatuses, type EntryAction } from './view-model.ts';
 
@@ -52,7 +53,7 @@ export interface AppProps {
   llmStorage?: Pick<Storage, 'getItem' | 'setItem'> | null;
 }
 
-type DialogState = null | { kind: 'detail'; id: string } | { kind: 'form'; id?: string } | { kind: 'tools' } | { kind: 'seance' };
+type DialogState = null | { kind: 'detail'; id: string } | { kind: 'form'; id?: string } | { kind: 'tools' } | { kind: 'seance' } | { kind: 'recovery' };
 
 const ACTION_ERRORS: Record<ActionErrorCode, string> = {
   resolved: 'This deadline is already resolved.',
@@ -333,7 +334,7 @@ export function App({
   const importCalendar = async (events: ParsedEvent[]) => {
     if (!repo) throw new Error('Storage is not open yet.');
     const at = clock();
-    const result = await repo.addMissing(events.map((event) => ({ ...event, createdAt: at, lastActivityAt: at, resolution: null })));
+    const result = await repo.addMissing(events.map((event) => ({ ...event, createdAt: at, lastActivityAt: at, resolution: null, calendarImported: true })));
     setItems(await repo.list());
     setNow(at);
     return result;
@@ -523,6 +524,9 @@ export function App({
           <button type="button" class="btn" disabled={!repo} onClick={(e) => openDialog({ kind: 'tools' }, e.currentTarget, null)}>
             Export and settings
           </button>
+          <button type="button" class="btn" disabled={!repo} onClick={(e) => openDialog({ kind: 'recovery' }, e.currentTarget, null)}>
+            Weekly recovery agenda
+          </button>
           <button type="button" class="btn" disabled={!repo} data-return-id="seance" onClick={(e) => openDialog({ kind: 'seance' }, e.currentTarget, null)}>
             Hold a séance
           </button>
@@ -682,6 +686,7 @@ export function App({
           onClose={() => setDialog(null)}
         />
       ) : null}
+      {dialog?.kind === 'recovery' ? <RecoveryAgenda items={items} now={now} zone={userZone} onClose={() => setDialog(null)} /> : null}
       {dialog?.kind === 'seance' ? (
         <Seance
           items={items}
