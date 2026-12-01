@@ -90,6 +90,10 @@ function idbRepository(db: IDBPDatabase<GraveyardDB>): Repository {
       const done = tx.done;
       try {
         const { batch, ...result } = planMissing(await tx.store.getAllKeys(), items);
+        for (const id of importedIds(items)) {
+          const existing = await tx.store.get(id);
+          if (existing && !existing.calendarImported) await tx.store.put({ ...existing, calendarImported: true });
+        }
         await Promise.all(batch.map((item) => tx.store.add(item)));
         return result;
       } finally {
@@ -148,6 +152,10 @@ export function memoryRepository(): Repository {
     },
     async addMissing(candidates) {
       const { batch, ...result } = planMissing(items.keys(), candidates);
+      for (const id of importedIds(candidates)) {
+        const existing = items.get(id);
+        if (existing && !existing.calendarImported) items.set(id, { ...existing, calendarImported: true });
+      }
       for (const item of batch) items.set(item.id, structuredClone(item));
       return result;
     },
@@ -174,6 +182,10 @@ export function memoryRepository(): Repository {
       return { ok: true, value: checked.value.items.length };
     },
   };
+}
+
+function importedIds(candidates: Item[]) {
+  return new Set(candidates.filter((item) => item.calendarImported).map((item) => item.id));
 }
 
 /**

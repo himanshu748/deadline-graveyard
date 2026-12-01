@@ -34,6 +34,15 @@ it.each([['IndexedDB', open], ['memory', memoryRepository]] as const)('%s calend
   expect(await repo.list()).toEqual([existing, fresh]);
 });
 
+it.each([['IndexedDB', open], ['memory', memoryRepository]] as const)('%s re-import marks legacy events without replacing edits', async (_, create) => {
+  const repo = await create();
+  const existing = makeItem({ id: 'ics-legacy', title: 'My edited title' });
+  await repo.put(existing);
+  expect(await repo.addMissing([{ ...existing, title: 'Original calendar title', calendarImported: true }]))
+    .toEqual({ added: 0, existing: 1, overCapacity: 0 });
+  expect(await repo.list()).toEqual([{ ...existing, calendarImported: true }]);
+});
+
 it('calendar import keeps the resulting backup restorable at the deadline limit', async () => {
   const repo = await open();
   const existing = Array.from({ length: 9_999 }, (_, i) => makeItem({ id: `fixture-${i}` }));
