@@ -28,12 +28,11 @@ export function CalendarImport({ userZone, itemIds, onImport }: { userZone: stri
     try {
       const result = await calendarImport(await file.text(), userZone);
       if (result.events.length) setPreview(result);
-      else if (result.unsupportedMethod !== undefined) {
-        setMessage(result.unsupportedMethod === 'CANCEL'
+      else if (result.methodSkipped) {
+        setMessage(result.methodSkipped.cancelled && !result.methodSkipped.unsupported
           ? 'This file cancels events. No deadlines were added.'
           : 'This calendar file uses an unsupported scheduling method. No deadlines were added.');
-      }
-      else setMessage('No supported calendar events found. Choose an .ics file with one-off UTC or all-day events.');
+      } else setMessage('No supported calendar events found. Choose an .ics file with one-off UTC or all-day events.');
     } catch {
       setMessage('Could not read that calendar file.');
     } finally {
@@ -66,6 +65,8 @@ export function CalendarImport({ userZone, itemIds, onImport }: { userZone: stri
       {preview && plan ? (
         <div class="confirm" role="group" aria-label="Calendar import preview">
           <p>Supported events: {preview.events.length}. Skipped as unsupported or duplicate: {preview.skipped}.</p>
+          {preview.methodSkipped?.cancelled ? <p>Skipped from cancellation calendars: {preview.methodSkipped.cancelled}.</p> : null}
+          {preview.methodSkipped?.unsupported ? <p>Skipped from calendars with unsupported scheduling methods: {preview.methodSkipped.unsupported}.</p> : null}
           <p>New deadlines that fit: {plan.added}. Already in this graveyard: {plan.existing}.</p>
           {plan.overCapacity ? <p>{plan.overCapacity} will not be added: the graveyard holds at most {LIMITS.items.toLocaleString('en-US')} deadlines.</p> : null}
           <ul>

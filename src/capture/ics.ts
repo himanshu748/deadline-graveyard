@@ -184,32 +184,26 @@ function toEvent(props: Map<string, ContentLine>, defaultZone = 'UTC'): ParsedEv
 }
 
 export async function calendarImport(text: string, userZone: string):
-Promise<{ events: ParsedEvent[]; skipped: number; unsupportedMethod?: string }> {
+Promise<{ events: ParsedEvent[]; skipped: number; methodSkipped?: { cancelled: number; unsupported: number } }> {
   const unfolded = text.replace(/\r?\n[ \t]/g, '');
   const stack: string[] = [];
   let props = new Map<string, ContentLine>();
   let native = false;
   let skipped = 0;
-  let unsupportedMethod: string | undefined;
-  let eventCount = 0;
+  let cancelled = false;
+  let unsupportedMethod = false;
+  const methodSkipped = { cancelled: 0, unsupported: 0 };
+  let calendarEvents: Map<string, ContentLine>[] = [];
   const events: ParsedEvent[] = [];
   const seen = new Set<string>();
   const inCalendar = () => stack[0] === 'VCALENDAR';
   const inEvent = () => inCalendar() && stack.length === 2 && stack[1] === 'VEVENT';
-  for (const raw of unfolded.split(/\r?\n/)) {
-    const line = parseLine(raw);
-    if (!line) continue;
-    const value = line.value.toUpperCase();
-    if (line.name === 'BEGIN') {
-      if (stack.length === 0) native = false;
-      stack.push(value);
-      if (inEvent()) {
-        eventCount++;
-        props = new Map();
-      }
-    } else if (line.name === 'END') {
-      if (stack.at(-1) !== value) return { events: [], skipped: skipped + 1 };
-      if (inEvent()) {
+  const finishCalendar = async () => {
+    if (cancelled || unsupportedMethod) {
+      methodSkipped[cancelled ? 'cancelled' : 'unsupported'] += calendarEvents.length;
+      skipped += calendarEvents.length;
+    } else {
+      for (const props of calendarEvents) {
         const uid = props.get('UID')?.value;
         const start = props.get('DTSTART');
         const kind = start?.params['VALUE']?.toUpperCase();
@@ -231,16 +225,36 @@ Promise<{ events: ParsedEvent[]; skipped: number; unsupportedMethod?: string }> 
           }
         }
       }
+    }
+  };
+  for (const raw of unfolded.split(/\r?\n/)) {
+    const line = parseLine(raw);
+    if (!line) continue;
+    const value = line.value.toUpperCase();
+    if (line.name === 'BEGIN') {
+      if (stack.length === 0) {
+        native = false;
+        cancelled = false;
+        unsupportedMethod = false;
+        calendarEvents = [];
+      }
+      stack.push(value);
+      if (inEvent()) props = new Map();
+    } else if (line.name === 'END') {
+      if (stack.at(-1) !== value) return { events: [], skipped: skipped + 1 };
+      if (inEvent()) calendarEvents.push(props);
+      if (inCalendar() && stack.length === 1) await finishCalendar();
       stack.pop();
     } else if (inCalendar() && stack.length === 1 && line.name === 'PRODID') {
       native = line.value === ICS_PRODID;
     } else if (inCalendar() && stack.length === 1 && line.name === 'METHOD') {
-      if (value !== 'PUBLISH' && value !== 'REQUEST') unsupportedMethod ??= value;
+      if (value === 'CANCEL') cancelled = true;
+      else if (value !== 'PUBLISH' && value !== 'REQUEST') unsupportedMethod = true;
     } else if (inEvent() && !props.has(line.name)) {
       props.set(line.name, line);
     }
   }
   if (stack.length) return { events: [], skipped: skipped + 1 };
-  if (unsupportedMethod !== undefined) return { events: [], skipped: eventCount, unsupportedMethod };
+  if (methodSkipped.cancelled || methodSkipped.unsupported) return { events, skipped, methodSkipped };
   return { events, skipped };
 }

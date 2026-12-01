@@ -24,10 +24,21 @@ describe('calendar import', () => {
       const text = calendar(deadline, [`METHOD:${method}`]);
       const result = await calendarImport(text, 'UTC');
       expect(result.events).toEqual([]);
-      expect(result).toMatchObject({ unsupportedMethod: method });
+      expect(result).toMatchObject({ skipped: 1, methodSkipped: { [method === 'CANCEL' ? 'cancelled' : 'unsupported']: 1 } });
     }
     for (const method of ['REQUEST', 'PUBLISH']) {
       expect((await calendarImport(calendar([`METHOD:${method}`], deadline), 'UTC')).events).toHaveLength(1);
+    }
+  });
+
+  it('skips only the cancelled calendar, even if METHOD follows its events', async () => {
+    const uid = 'shared@example.org';
+    const cancelled = calendar(event(uid, 'DTSTART:20261204T220000Z'), ['METHOD:CANCEL']);
+    const published = calendar(['METHOD:PUBLISH'], event(uid, 'DTSTART:20261205T220000Z'));
+    for (const text of [`${cancelled}\r\n${published}`, `${published}\r\n${cancelled}`]) {
+      const result = await calendarImport(text, 'UTC');
+      expect(result.events).toMatchObject([{ dueAt: Date.UTC(2026, 11, 5, 22) }]);
+      expect(result).toMatchObject({ skipped: 1, methodSkipped: { cancelled: 1, unsupported: 0 } });
     }
   });
 
