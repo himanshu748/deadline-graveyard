@@ -36,11 +36,20 @@ it.each([['IndexedDB', open], ['memory', memoryRepository]] as const)('%s calend
 
 it.each([['IndexedDB', open], ['memory', memoryRepository]] as const)('%s re-import marks legacy events without replacing edits', async (_, create) => {
   const repo = await create();
-  const existing = makeItem({ id: 'ics-legacy', title: 'My edited title' });
+  const existing = makeItem({ id: 'ics-' + 'a'.repeat(64), title: 'My edited title' });
   await repo.put(existing);
   expect(await repo.addMissing([{ ...existing, title: 'Original calendar title', calendarImported: true }]))
     .toEqual({ added: 0, existing: 1, overCapacity: 0 });
   expect(await repo.list()).toEqual([{ ...existing, calendarImported: true }]);
+});
+
+it.each([['IndexedDB', open], ['memory', memoryRepository]] as const)('%s does not mark a manual deadline when its own export is re-imported', async (_, create) => {
+  const repo = await create();
+  const existing = makeItem({ id: '2a08281e-b7be-4a06-b15a-2d012dc50744', title: 'Manual deadline' });
+  await repo.put(existing);
+  expect(await repo.addMissing([{ ...existing, calendarImported: true }]))
+    .toEqual({ added: 0, existing: 1, overCapacity: 0 });
+  expect(await repo.list()).toEqual([existing]);
 });
 
 it('calendar import keeps the resulting backup restorable at the deadline limit', async () => {

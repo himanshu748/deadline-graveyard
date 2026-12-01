@@ -185,7 +185,7 @@ export function memoryRepository(): Repository {
 }
 
 function importedIds(candidates: Item[]) {
-  return new Set(candidates.filter((item) => item.calendarImported).map((item) => item.id));
+  return new Set(candidates.filter((item) => item.calendarImported && /^ics-[a-f0-9]{64}$/.test(item.id)).map((item) => item.id));
 }
 
 /**
