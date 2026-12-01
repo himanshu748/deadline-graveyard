@@ -166,12 +166,15 @@ function toEvent(props: Map<string, ContentLine>, defaultZone = 'UTC'): ParsedEv
   return { id, title, dueAt, zone, dateOnly, demo };
 }
 
-export async function calendarImport(text: string, userZone: string): Promise<{ events: ParsedEvent[]; skipped: number }> {
+export async function calendarImport(text: string, userZone: string):
+Promise<{ events: ParsedEvent[]; skipped: number; unsupportedMethod?: string }> {
   const unfolded = text.replace(/\r?\n[ \t]/g, '');
   const stack: string[] = [];
   let props = new Map<string, ContentLine>();
   let native = false;
   let skipped = 0;
+  let unsupportedMethod: string | undefined;
+  let eventCount = 0;
   const events: ParsedEvent[] = [];
   const seen = new Set<string>();
   const inCalendar = () => stack[0] === 'VCALENDAR';
@@ -183,7 +186,10 @@ export async function calendarImport(text: string, userZone: string): Promise<{ 
     if (line.name === 'BEGIN') {
       if (stack.length === 0) native = false;
       stack.push(value);
-      if (inEvent()) props = new Map();
+      if (inEvent()) {
+        eventCount++;
+        props = new Map();
+      }
     } else if (line.name === 'END') {
       if (stack.at(-1) !== value) return { events: [], skipped: skipped + 1 };
       if (inEvent()) {
@@ -211,9 +217,13 @@ export async function calendarImport(text: string, userZone: string): Promise<{ 
       stack.pop();
     } else if (inCalendar() && stack.length === 1 && line.name === 'PRODID') {
       native = line.value === ICS_PRODID;
+    } else if (inCalendar() && stack.length === 1 && line.name === 'METHOD') {
+      if (value !== 'PUBLISH' && value !== 'REQUEST') unsupportedMethod ??= value;
     } else if (inEvent() && !props.has(line.name)) {
       props.set(line.name, line);
     }
   }
-  return stack.length ? { events: [], skipped: skipped + 1 } : { events, skipped };
+  if (stack.length) return { events: [], skipped: skipped + 1 };
+  if (unsupportedMethod !== undefined) return { events: [], skipped: eventCount, unsupportedMethod };
+  return { events, skipped };
 }

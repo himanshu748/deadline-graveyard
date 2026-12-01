@@ -28,6 +28,11 @@ export function CalendarImport({ userZone, itemIds, onImport }: { userZone: stri
     try {
       const result = await calendarImport(await file.text(), userZone);
       if (result.events.length) setPreview(result);
+      else if (result.unsupportedMethod !== undefined) {
+        setMessage(result.unsupportedMethod === 'CANCEL'
+          ? 'This file cancels events. No deadlines were added.'
+          : 'This calendar file uses an unsupported scheduling method. No deadlines were added.');
+      }
       else setMessage('No supported calendar events found. Choose an .ics file with one-off UTC or all-day events.');
     } catch {
       setMessage('Could not read that calendar file.');

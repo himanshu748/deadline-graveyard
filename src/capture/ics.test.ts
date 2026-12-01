@@ -18,6 +18,19 @@ describe('calendar import', () => {
     expect(await calendarImport(text, 'Asia/Kolkata')).toEqual({ events: parseIcs(text), skipped: 0 });
   });
 
+  it('skips cancellation files even without a cancelled event status', async () => {
+    const deadline = event('cancelled@example.org', 'DTSTART:20261204T220000Z');
+    for (const method of ['CANCEL', 'REPLY']) {
+      const text = calendar(deadline, [`METHOD:${method}`]);
+      const result = await calendarImport(text, 'UTC');
+      expect(result.events).toEqual([]);
+      expect(result).toMatchObject({ unsupportedMethod: method });
+    }
+    for (const method of ['REQUEST', 'PUBLISH']) {
+      expect((await calendarImport(calendar([`METHOD:${method}`], deadline), 'UTC')).events).toHaveLength(1);
+    }
+  });
+
   it('imports distinct one-off events and rejects schedules it cannot represent', async () => {
     const text = calendar(
       event('1@example.org', 'DTSTART:20261204T220000Z'),
