@@ -1,5 +1,7 @@
 #KiroweenHackathon26
 
+**Archived, unpublished draft — not Social Blitz evidence.** The [published build article](https://dev.to/himanshu_748/when-a-deadline-becomes-a-ghost-building-deadline-graveyard-with-kiro-5g0m) is separate.
+
 I'm building Deadline Graveyard: deadlines burn as candles, neglected projects become ghosts, and submitted work lights a lantern. A weekly Séance turns three answers into a plan. The demo records are labelled, and the core journey works without an AI key.
 
 TODO — my own favourite thing about Kiro, in my own words:
