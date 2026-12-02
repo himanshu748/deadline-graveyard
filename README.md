@@ -1,5 +1,9 @@
 # Deadline Graveyard
 
+A project tracker where candles and lanterns encode deadline state.
+[Open Deadline Graveyard](https://deadline-graveyard.vercel.app/).
+[Judge proof and limits](PROOF.md).
+
 A deadline and project tracker where a moonlit graveyard is the interface. Built for the Kiroween 2026 hackathon (Costume Contest category).
 
 ## What it is
