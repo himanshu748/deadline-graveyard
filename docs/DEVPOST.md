@@ -1,6 +1,6 @@
 # Deadline Graveyard judge guide
 
-**Kiroween 2026 category:** Costume Contest. [Official rules](https://kiroween.devpost.com/rules) · [Project story](../DEVPOST_STORY.md) · [Recorded demo](demo-video.mp4) (0:50).
+**Kiroween 2026 category:** Costume Contest. [Official rules](https://kiroween.devpost.com/rules) · [Public YouTube demo](https://youtu.be/vlgeK36kLIw) (0:50) · [Kiroween build article](https://dev.to/himanshu_748/when-a-deadline-becomes-a-ghost-building-deadline-graveyard-with-kiro-5g0m) · [Project story](../DEVPOST_STORY.md).
 
 Deadline Graveyard turns a deadline tracker into a navigable moonlit scene. Active work burns as a candle, missed work becomes a tombstone, an inactive project becomes a ghost and a submitted deadline lights a lantern. A matching list supports the same actions by keyboard.
 
