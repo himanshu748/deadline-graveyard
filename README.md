@@ -190,8 +190,8 @@ Self-hosted from `public/fonts/` (Latin subset, WOFF2). The license texts are ne
 
 | Font | Designer | License | Files | Source |
 |---|---|---|---|---|
-| IM Fell English (regular) | Igino Marini | SIL Open Font License 1.1 ([OFL-IMFellEnglish.txt](public/fonts/OFL-IMFellEnglish.txt), from [google/fonts](https://github.com/google/fonts/tree/main/ofl/imfellenglish)) | `im-fell-english-latin-400-normal.woff2` | WOFF2 from [@fontsource/im-fell-english 5.3.0](https://www.npmjs.com/package/@fontsource/im-fell-english) via jsDelivr |
-| Atkinson Hyperlegible Next (400, 700) | Braille Institute of America | SIL Open Font License 1.1 ([OFL-AtkinsonHyperlegibleNext.txt](public/fonts/OFL-AtkinsonHyperlegibleNext.txt), from [google/fonts](https://github.com/google/fonts/tree/main/ofl/atkinsonhyperlegiblenext)) | `atkinson-hyperlegible-next-latin-{400,700}-normal.woff2` | WOFF2 from [@fontsource/atkinson-hyperlegible-next 5.3.0](https://www.npmjs.com/package/@fontsource/atkinson-hyperlegible-next) via jsDelivr |
+| IM Fell English (regular) | Igino Marini | SIL Open Font License 1.1 ([OFL-IMFellEnglish.txt](public/fonts/OFL-IMFellEnglish.txt), from [google/fonts](https://github.com/google/fonts/tree/main/ofl/imfellenglish)) | `im-fell-english-latin-400-normal.woff2` | WOFF2 from [@fontsource/im-fell-english 5.3.0](https://fontsource.org/fonts/im-fell-english) via jsDelivr |
+| Atkinson Hyperlegible Next (400, 700) | Braille Institute of America | SIL Open Font License 1.1 ([OFL-AtkinsonHyperlegibleNext.txt](public/fonts/OFL-AtkinsonHyperlegibleNext.txt), from [google/fonts](https://github.com/google/fonts/tree/main/ofl/atkinsonhyperlegiblenext)) | `atkinson-hyperlegible-next-latin-{400,700}-normal.woff2` | WOFF2 from [@fontsource/atkinson-hyperlegible-next 5.3.0](https://fontsource.org/fonts/atkinson-hyperlegible-next) via jsDelivr |
 
 The Fontsource packages are not dependencies; only the three font files were copied in.
 
