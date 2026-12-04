@@ -1,6 +1,6 @@
 # Deadline Graveyard
 
-Draft for author review; not submitted. Category: Costume Contest. Working app, public GitHub repository and YouTube URL: **pending author-approved publication**. Best Student remains conditional on the author's eligibility details.
+Source copy for the public Kiroween submission. Category: Costume Contest. The [submitted Devpost entry](https://devpost.com/software/deadline-graveyard-jraxov), [public Vercel app](https://deadline-graveyard.vercel.app/), [GitHub Pages mirror](https://himanshu748.github.io/deadline-graveyard/), and [public 0:50 video](https://youtu.be/vlgeK36kLIw) are live. Best Student remains private submission-form data and is not verified here.
 
 ## Tagline
 
@@ -42,8 +42,8 @@ Making the metaphor usable required text labels, visible focus and a list view w
 
 ## What's next
 
-Complete the Kiro-specific execution checks, review the experience with intended users, and validate the hosted URL-fetch function after deployment is authorized. Cloud sync remains an optional future direction. Public hosting, the demo recording, student eligibility details and final submission are still pending.
+Complete the Kiro-specific execution checks, review the experience with intended users, and finish real calendar/import and OS-reminder validation. Cloud sync remains an optional future direction. Public hosting, the demo recording and final submission are complete; student eligibility details remain private form data.
 
 ## Built with
 
-Kiro CLI, TypeScript, Preact, Vite, GSAP, temporal-polyfill, idb/IndexedDB, Service Workers, Vitest, fast-check, Playwright, axe-core, Lighthouse. Codex assisted with the final continuation. Optional Gemini, Groq and Ollama adapters are implemented but were not live-tested; Vercel deployment is planned, not completed.
+Kiro CLI, TypeScript, Preact, Vite, GSAP, temporal-polyfill, idb/IndexedDB, Service Workers, Vitest, fast-check, Playwright, axe-core, Lighthouse. Codex assisted with the final continuation. Optional Gemini, Groq and Ollama adapters are implemented but were not live-tested. The Vercel deployment is live, with the GitHub Pages mirror retained as the static fallback.

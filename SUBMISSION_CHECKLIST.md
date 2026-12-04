@@ -1,6 +1,14 @@
 # Submission checklist
 
-Local preparation only. **Nothing has been published, deployed, posted or submitted.** Rules rechecked on 17 November 2026 against [Kiroween official rules](https://kiroween.devpost.com/rules). Deadline: **4 December 2026, 14:00 PST / 5 December, 03:30 IST**. Recheck the rules before final submission.
+## Final public status
+
+Checked December 4, 2026: Deadline Graveyard is publicly submitted to Kiroween 2026 in Costume Contest. The [Devpost entry](https://devpost.com/software/deadline-graveyard-jraxov), [public repository](https://github.com/himanshu748/deadline-graveyard), [Vercel demo](https://deadline-graveyard.vercel.app/), [GitHub Pages mirror](https://himanshu748.github.io/deadline-graveyard/), [0:50 YouTube demo](https://youtu.be/vlgeK36kLIw), and [Kiroween build article](https://dev.to/himanshu_748/when-a-deadline-becomes-a-ghost-building-deadline-graveyard-with-kiro-5g0m) are public. The repository is public, MIT-licensed, and keeps `.kiro` at its root.
+
+Remaining honesty limits are automatic Kiro hook dispatch, substantive custom-agent and IDE Correctness runs, real calendar import and OS reminder checks, optional live LLM providers, student-bonus details, and Social Blitz evidence. The preparation checklist below is historical; those unchecked depth items are not missing basic submission requirements.
+
+## Historical preparation record
+
+The sections below preserve the pre-submission checklist. Where they conflict with the final public status above, the final status is current. Rules rechecked on 17 November 2026 against [Kiroween official rules](https://kiroween.devpost.com/rules). Deadline: **4 December 2026, 14:00 PST / 5 December, 03:30 IST**. Recheck the rules before final submission.
 
 ## Local product and materials
 
@@ -13,7 +21,7 @@ Local preparation only. **Nothing has been published, deployed, posted or submit
 - [x] Dated desktop/mobile review, 50-item measurement and honest Lighthouse/axe results committed.
 - [x] README, KIRO_USAGE, DEVPOST_STORY, VIDEO_SHOTLIST, BLOG_DRAFT and SOCIAL_POST prepared.
 - [ ] Author reviews final story, title, technology list and personal claims. Actual Devpost field limits have not been inspected in a logged-in submission form.
-- [ ] Record the real working demo, edit/caption to under 3:00 and verify claims. The shotlist is 2:45; no finished video exists.
+- [x] Public working demo is available as the [0:50 YouTube walkthrough](https://youtu.be/vlgeK36kLIw), and the Devpost page embeds it.
 
 ## Kiro evidence still needed
 
@@ -27,14 +35,14 @@ Local preparation only. **Nothing has been published, deployed, posted or submit
 
 ## Author-controlled release gates
 
-- [ ] Explicit go to publish the GitHub repository; no remote exists yet.
-- [ ] Public GitHub URL, source/assets/setup present, MIT detected in About, and `.kiro` visible at repository root. Verify while signed out.
-- [ ] Explicit go for Vercel free-tier deployment. No paid plan, AWS resources or billing changes authorized.
-- [ ] Verify the deployed app, URL-fetch function, manual fallback, offline reload and browser data handling from the public URL. Keep judge access available through 29 January 2027. No account should be needed for the core journey.
+- [x] Public GitHub repository is live at [himanshu748/deadline-graveyard](https://github.com/himanshu748/deadline-graveyard).
+- [x] Public source, assets and setup are on `main`; GitHub reports the MIT license and `.kiro` is visible at the repository root.
+- [x] Vercel deployment is live at [deadline-graveyard.vercel.app](https://deadline-graveyard.vercel.app/), with the [GitHub Pages mirror](https://himanshu748.github.io/deadline-graveyard/) retained as the static fallback.
+- [x] Public deployed URLs returned HTTP 200 with reachable assets in the December 4, 2026 signed-out check. Earlier browser evidence covers the manual/offline journey; real calendar import, OS reminders and live optional LLM providers remain unchecked below.
 - [ ] Real calendar import and real OS reminder permission/display tested. Live optional LLM providers remain unverified; None is the judge-safe default.
-- [ ] Public YouTube video and working app/repository links inserted into the drafts and checked while signed out.
+- [x] Public YouTube video and working app/repository links are present on the live Devpost page and were checked while signed out.
 - [ ] Age/residency, ownership, team eligibility and distinctness from any other entries confirmed by the author.
-- [ ] Author completes the Devpost form and final submission. Preparation is not submission.
+- [x] Final Devpost submission is public at [devpost.com/software/deadline-graveyard-jraxov](https://devpost.com/software/deadline-graveyard-jraxov).
 
 ## Category and bonuses
 
@@ -43,7 +51,7 @@ Local preparation only. **Nothing has been published, deployed, posted or submit
 | Costume Contest | Selected. Scene encodes real states; complete the remaining design evidence and demo. |
 | Best Student — Costume Contest | Intended, not established. Each team member must supply LinkedIn, student email, year, degree and school privately in the required form; no personal details invented or committed. |
 | Best Demo | Targeted with a 2:45 shotlist. Eligibility depends on overall top-10% placement; no ranking or award claim. |
-| Bonus Blog | Draft prepared, explicitly names the hackathon. Author review and authorized public publication during the submission period still needed. |
+| Bonus Blog | [Published on DEV](https://dev.to/himanshu_748/when-a-deadline-becomes-a-ghost-building-deadline-graveyard-with-kiro-5g0m) and linked from the public entry. |
 | Social Blitz | Draft begins with the required hashtag. Author must write their own favourite Kiro feature and development experience, then authorize publication and supply its URL. |
 | Ghost of Kiroween Past | Not targeted: prior conversation clarified the 2025 registration was not Kiroween. Revisit only if the author corrects this. |
 | Startup Project | Not claimed; founder/startup eligibility has not been supplied. |
